@@ -41,4 +41,6 @@ These variables configure this documentation site. They are not Linea API creden
 | `UPSTASH_VECTOR_REST_URL`, `UPSTASH_VECTOR_REST_TOKEN`, `DOCS_VECTOR_NAMESPACE` | Hosted semantic search. `pnpm ingest` prints the namespace to deploy.                                             |
 | `NEXT_PUBLIC_GA_ID`                                                             | Google Analytics measurement id. Loaded only on getlinea.app hosts.                                               |
 
+Deploy all instances with the same Redis database and the same `DOCS_AI_DAILY_REQUEST_LIMIT`. The daily allowance is counted in the configured database, so instances that use separate databases each allow the full budget and multiply the intended spending limit.
+
 Assistant request limits in this repo: body at most 48000 bytes, at most 11 messages, user text at most 500 characters, assistant text at most 6000 characters, `currentPath` at most 512 characters and only under `/docs`. Generation allows two model steps and 900 output tokens per step. Each client is limited to 10 questions in a minute and 50 in a UTC day. IPv6 clients share a `/64`.

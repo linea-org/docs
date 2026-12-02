@@ -52,7 +52,7 @@ const version = await linea.workflows.createVersion(workflow.id, {
 
 Those workspace paths are not registry operations. Registered runtime ids are UUIDs. `saveDraft` writes the unpublished working copy. Runs keep using the published version. `createVersion` stores a `WorkflowVersion` with `graph`, `contentHash`, and optional `workflowContractRevisionId`. `publishedAt` stays unset until the hosted dashboard publishes it.
 
-`linea.workflows.run(workflow.id, { input })` starts the version bound to the dev Environment. The body field on that client is `triggerPayload`. Production starts use an Environment key.
+`linea.workflows.run(workflow.id, { triggerPayload: { ticketId: "T-123" } })` starts the version bound to the dev Environment. The body field on that client is `triggerPayload`, not `input`; `input` is the field on `startExecution` below. Production starts use an Environment key.
 
 ## Start the bound version
 
