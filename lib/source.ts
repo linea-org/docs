@@ -3,11 +3,13 @@ import { llms, loader } from "fumadocs-core/source"
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 import { defineDocs } from "fumadocs-mdx/macro"
+import { z } from "zod"
 
 const docs = defineDocs({
   dir: "content/docs",
   docs: {
-    schema: pageSchema,
+    // metaTitle overrides the <title> and og:title only; title stays the H1.
+    schema: pageSchema.extend({ metaTitle: z.string().optional() }),
     postprocess: {
       includeProcessedMarkdown: true,
     },
