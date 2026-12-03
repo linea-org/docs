@@ -79,7 +79,7 @@ export async function generateMetadata(
   const page = source.getPage(params.slug)
   if (!page) notFound()
   return {
-    title: page.data.title,
+    title: page.data.metaTitle ?? page.data.title,
     description: page.data.description,
     alternates: { canonical: page.url },
     openGraph: {
