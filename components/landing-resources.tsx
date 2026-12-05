@@ -32,7 +32,7 @@ const resources = [
     href: "/docs/reference",
     icon: Code2,
     label: "Lookup",
-    details: ["SDK", "Public API", "Glossary"],
+    details: ["SDK", "Linea API", "Glossary"],
   },
   {
     title: "Explanation",

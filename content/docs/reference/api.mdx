@@ -1,8 +1,12 @@
 ---
-title: Public API
-description: Registered /v1 operations from the protocol operation registry.
+title: Linea API
+description: The 50 public /v1 operations of the Linea API, with their paths, credentials, scopes, and the OpenAPI document.
 icon: CodeXml
 ---
+
+The Linea API is the public `/v1` HTTP API. Each operation has an `operationId`, typed parameters and responses, and the error body `{ "error": { "code", "message" } }`. The OpenAPI 3.1 document describes all of it: [openapi.json](https://www.getlinea.app/openapi.json), also listed in the [API catalog](https://www.getlinea.app/.well-known/api-catalog). Its server is `https://api.getlinea.app`.
+
+The hosted API is in early access and not generally available yet, so there is nothing to call at that address today. Until it is, call an API you can reach with the SDK's `baseUrl` (see [Config](/docs/reference/config)).
 
 This page lists the 50 operations in `operationRegistry` at commit `d8ce4e5`. Shapes, rate limits, and idempotency notes are in the generated [route reference](https://github.com/linea-org/linea/blob/d8ce4e5ac7d53de54e01b511e48d3b7dda401eca/docs/route-reference.md). Do not treat a path as a compatibility contract unless it appears there.
 

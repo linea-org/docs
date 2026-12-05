@@ -15,7 +15,7 @@ const linkGroups = [
     title: "Build with us",
     links: [
       { title: "Glossary", href: "/docs/reference/glossary" },
-      { title: "Public API", href: "/docs/reference/api" },
+      { title: "Linea API", href: "/docs/reference/api" },
       { title: "Contributing", href: "/docs/guides/contributing" },
     ],
   },
