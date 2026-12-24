@@ -4,14 +4,14 @@ description: Names used by the public protocol and SDKs.
 icon: Library
 ---
 
-Definitions follow the public TypeScript names in `@linealabs/protocol` and `@linealabs/sdk` at commit `d8ce4e5`.
+Definitions follow the public TypeScript names in `@linealabs/protocol` and `@linealabs/sdk` at commit `56e94d1`.
 
 | Term              | Code name                          | Meaning                                                                                                                                                    |
 | ----------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Workspace         | `workspaceId`                      | The tenant id on workspace records such as `Workflow` and `Signal`.                                                                                        |
 | Application       | `applicationId`                    | The id a `Workflow` belongs to. Bindings also store it.                                                                                                    |
 | Operator          | caller text in operation metadata  | The workspace side. Metadata calls this an Operator session or an Operator backend. There is no `Operator` schema.                                         |
-| End User          | `LineaUserClient`                  | The person using a customer's app. Their client is `@linealabs/sdk/user`.                                                                                  |
+| End User          | `LineaUser`                        | The person using a customer's app. Their client is `@linealabs/sdk/user`.                                                                                  |
 | External Subject  | `externalSubjectSchema`            | Linea's id for an End User inside a workspace. Status is `provisioned`, `verified`, `disabled`, or `erased`.                                               |
 | Environment       | `environmentId`                    | The boundary for keys, Connections, and runtime starts. Conversation records use `dev` or `production`. Workspace executions and signals also use `draft`. |
 | Environment key   | `environmentKey`                   | A server credential. The value starts with `lin_env_`.                                                                                                     |

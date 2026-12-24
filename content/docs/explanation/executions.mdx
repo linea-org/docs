@@ -26,7 +26,7 @@ flowchart LR
   Read --> Status["queued, running, paused, succeeded, failed, or cancelled"]
 ```
 
-`waitForExecution` treats `succeeded`, `failed`, and `cancelled` as finished. `queued`, `running`, and `paused` keep the poll waiting. The schema lists those statuses. It does not list which transitions the server allows. `cancelEnvironmentExecution` is the registered cancel call. It can return `execution_not_cancellable`.
+`executions.wait` treats `succeeded`, `failed`, and `cancelled` as finished. `queued`, `running`, and `paused` keep the poll waiting. The schema lists those statuses. It does not list which transitions the server allows. `cancelEnvironmentExecution` is the registered cancel call. It can return `execution_not_cancellable`.
 
 ## Steps
 
@@ -38,6 +38,6 @@ The public Environment and End-User Execution resources do not include `steps`. 
 
 ## Failure
 
-A failed public Execution sets `status` to `failed` and `error` to a code and message. The company app example shows End Users a general failure line. The same Execution is what a developer reads back with `getExecution`.
+A failed public Execution sets `status` to `failed` and `error` to a code and message. The company app example shows End Users a general failure line. The same Execution is what a developer reads back with `executions.get`.
 
 `input` on a start is limited to 64 KiB, depth 16, 2048 nodes, and collections of 256 entries. Larger input fails validation before a run is accepted.

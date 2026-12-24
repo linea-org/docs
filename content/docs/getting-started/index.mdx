@@ -1,134 +1,45 @@
 ---
 title: Run one Agent
 metaTitle: "Linea quickstart: deploy and run an Agent"
-description: >-
-  Quickstart: deploy an Agent on the hosted Linea platform, then start one
-  Execution of it with the open company app example.
+description: Deploy an Agent, run it from your terminal with hello-agent, and read its output.
 icon: Rocket
 ---
 
-This tutorial ends with one Execution of a deployed Agent. You will use the [company app example](https://github.com/linea-org/linea/tree/d8ce4e5ac7d53de54e01b511e48d3b7dda401eca/examples/company-app) in `linea-org/linea`. Its server provisions an External Subject and starts the Agent with an Environment key.
+The [hello-agent example](https://github.com/linea-org/linea/tree/main/examples/hello-agent) is a one-file server-side script. It starts a deployed Agent, waits for it to finish, and prints its output. You don't need a web app, a GitHub Connection, or an End-User sign-in.
 
-<Callout type="warn" title="The SDKs are not released yet">
-  They are not on npm, the API they call is not public, and they can change
-  without notice. The example is a demo: it uses an access code, in-memory
-  sessions, and plain HTTP on localhost.
+<Callout type="info" title="Hosted API availability">
+  The hosted `/v1` API opens to early-access workspaces on 14 January 2027.
+  [Join the waitlist](https://platform.getlinea.app) if you don't have access.
+  The example builds the SDK from source and doesn't need the npm release.
 </Callout>
 
-## What you need
+## 1. Set up the Agent and Environment
 
-| Requirement      | Detail                                                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Hosted workspace | [platform.getlinea.app](https://platform.getlinea.app). Authoring and deployment are part of the hosted platform. |
-| Node.js          | `24.22.1`, from the repository `.nvmrc`                                                                           |
-| pnpm             | `10.33.4`                                                                                                         |
-| Git              | To clone [linea-org/linea](https://github.com/linea-org/linea)                                                    |
+In the Linea dashboard:
 
-The API server is not in the public repository. The example calls `LINEA_API_URL`. When that variable is unset, the example uses `http://localhost:3000`. The SDK's own default, when you omit `baseUrl`, is `https://api.getlinea.app`. Set `LINEA_API_URL` to the API you can reach.
+1. Publish an Agent that needs no Connections or approvals and accepts `{"message":"Say hello"}`. In the Agent's **Deployment** tab, deploy it to a Development Environment that allows backend starts. Publishing and binding are dashboard-only.
+2. In the Environment's identity trust settings, configure and save the OIDC issuer. The script doesn't sign anyone in, but Linea requires an issuer to provision the External Subject that owns the run.
+3. In the Environment's **Backend keys** tab, create an Environment key with `subjects:provision`, `executions:start`, and `executions:read`. Copy the key, Environment ID, and Agent ID.
 
-## Prepare the Agent
+## 2. Run from your terminal
 
-These steps happen in the hosted workspace. The example README is the source for this setup.
+Use the Node.js version in the repository's `.nvmrc` and the pnpm version in `package.json`.
 
-<Steps>
-
-### Publish and deploy
-
-Publish an Agent whose Contract takes `{ "repository": string }` and deploy it to an Environment (Agent, then Deployment).
-
-### Add a GitHub Connection
-
-Add a GitHub Connection to that Environment. Assign a requester grant and a separate reviewer. Use a GitHub App installation limited to the repositories you will list in `ALLOWED_REPOSITORIES`.
-
-### Create an Environment key
-
-Create an Environment key (Environment, then Keys) with only `subjects:provision`, `executions:start`, and `executions:read`.
-
-### Copy the identifiers
-
-Copy the Environment ID, the Agent ID, and the workspace slug from the hosted UI.
-
-### Allow the demo origin
-
-To review on the page, edit the Environment trust settings. Add `http://localhost:4000` to allowed browser origins and allowed redirect origins, configure the identity provider, and register `http://localhost:4000/` as a redirect URI at the identity provider.
-
-</Steps>
-
-## Run the example
-
-<Steps>
-
-### Clone and install
-
-```bash
+```sh
 git clone https://github.com/linea-org/linea.git
 cd linea
-pnpm install
-```
+pnpm install --frozen-lockfile
 
-### Export the configuration
-
-```bash
 export LINEA_ENVIRONMENT_ID=...
-export LINEA_ENVIRONMENT_KEY=lin_env_...
 export LINEA_AGENT_ID=...
-export LINEA_WORKSPACE_SLUG=...
-export LINEA_API_URL=https://api.getlinea.app
-export DEMO_END_USER_SUBJECT=demo-user
-export DEMO_ACCESS_CODE="$(node -e 'console.log(crypto.randomBytes(18).toString("base64url"))')"
-echo "$DEMO_ACCESS_CODE"
-export ALLOWED_REPOSITORIES=acme/demo
+export LINEA_ENVIRONMENT_KEY=lin_env_...
+pnpm --filter linea-hello-agent-example start
 ```
 
-`LINEA_ENVIRONMENT_KEY` stays on the server. `DEMO_ACCESS_CODE` must be at least 16 characters. `ALLOWED_REPOSITORIES` is a comma-separated list of `owner/name` values. Replace `acme/demo` with a repository the GitHub installation can access.
+Replace the placeholders with your values. Keep the Environment key on the server; never commit it or send it to a browser. Set `LINEA_AGENT_INPUT` to a JSON object if your Agent accepts different input, or `LINEA_API_URL` to use an API origin other than `https://api.getlinea.app`.
 
-### Start the example
+## 3. Read the result
 
-From the repository root:
+The script prints `Started Execution` followed by the Execution ID. On success it prints the Agent's output as JSON. On failure or cancellation it prints the terminal status and exits nonzero. If you get `This Environment has no OIDC issuer configured`, save the issuer in the Environment's identity trust settings and retry.
 
-```bash
-pnpm --filter linea-company-app-example start
-```
-
-That builds the SDK packages, builds the page, and starts the server. Open `http://localhost:4000` (the host must match `PUBLIC_ORIGIN`, so use `localhost`, not `127.0.0.1`). Enter the access code.
-
-### Submit one task
-
-Enter a repository from `ALLOWED_REPOSITORIES` and submit it. The page follows the Execution and shows one of these headlines: "Your request is queued", "Working on your request", "Waiting for a review", "Done", "Cancelled", or "This request did not finish".
-
-That page is one Agent Execution. A paused run is waiting for a review. Sign in with the identity provider if you were assigned reviewer. A requester's access code does not approve an action.
-
-</Steps>
-
-## What the server calls
-
-The example server does three things with `LineaEnvironmentClient` from `@linealabs/sdk/server`:
-
-```ts
-import { LineaEnvironmentClient, environmentKey } from "@linealabs/sdk/server"
-
-const client = new LineaEnvironmentClient({
-  environmentId: process.env.LINEA_ENVIRONMENT_ID!,
-  environmentKey: environmentKey(process.env.LINEA_ENVIRONMENT_KEY!),
-  baseUrl: process.env.LINEA_API_URL,
-})
-
-const subject = await client.provisionSubject({
-  issuerSubject: process.env.DEMO_END_USER_SUBJECT!,
-  metadata: {},
-})
-
-const execution = await client.startExecution({
-  agentId: process.env.LINEA_AGENT_ID!,
-  externalSubjectId: subject.id,
-  input: { repository },
-})
-
-const latest = await client.getExecution(execution.id)
-```
-
-`startExecution` is `POST /v1/environments/{environmentId}/executions` and returns `202` with the Execution. `input` must match the Agent Contract. This example sends `{ repository }`.
-
-## Next
-
-Read [how to call the API](/docs/guides/call-the-api) for the other clients, or [Executions](/docs/explanation/executions) for what the statuses mean.
+In [`src/main.ts`](https://github.com/linea-org/linea/blob/main/examples/hello-agent/src/main.ts), `LineaEnvironment` from `@linealabs/sdk/server` calls `subjects.provision`, `executions.start`, and `executions.wait`, in that order. Read [Call the API](/docs/guides/call-the-api) for more SDK examples, or see the [company app](https://github.com/linea-org/linea/tree/main/examples/company-app) when you're ready to add End Users, a GitHub Connection, and approvals.

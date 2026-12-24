@@ -6,7 +6,7 @@ icon: Braces
 
 ## Versioning
 
-Registered developer operations use the `/v1` prefix. Webhook envelopes set `version` to `1`. Clients ignore object fields they do not know. `streamEvents` skips unknown event types. `verifyWebhook` accepts an unknown event type with `envelope: null`.
+Registered developer operations use the `/v1` prefix. Webhook envelopes set `version` to `1`. Clients ignore object fields they do not know. `events.stream` skips unknown event types. `verifyWebhook` accepts an unknown event type with `envelope: null`.
 
 The compatibility list is `operationRegistry`. When you add an operation, put it in `@linealabs/protocol`, cover its auth and errors, and run `pnpm generate:contracts` in `linea-org/linea`.
 
@@ -34,7 +34,7 @@ Workspace `executions.list` uses a different page. See the [SDK](/docs/reference
 
 ## Idempotency
 
-The header name is `Idempotency-Key`. The value is 1 to 255 characters of printable ASCII. Environment and End-User mutations that declare the header require it. `LineaEnvironmentClient` and `LineaUserClient` generate a UUID when you do not pass one.
+The header name is `Idempotency-Key`. The value is 1 to 255 characters of printable ASCII. Environment and End-User mutations that declare the header require it. `LineaEnvironment` and `LineaUser` generate a UUID when you do not pass one.
 
 `ServerTransport` retries a `GET`, or any call that has an idempotency key, on status `429`, `502`, `503`, and `504`. It stops after three attempts. The workspace `request` helper does not retry.
 

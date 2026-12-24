@@ -1,14 +1,14 @@
 ---
 title: Linea API
-description: The 50 public /v1 operations of the Linea API, with their paths, credentials, scopes, and the OpenAPI document.
+description: The registered /v1 operations of the Linea API, with their paths, credentials, scopes, and the OpenAPI document.
 icon: CodeXml
 ---
 
 The Linea API is the public `/v1` HTTP API. Each operation has an `operationId`, typed parameters and responses, and the error body `{ "error": { "code", "message" } }`. The OpenAPI 3.1 document describes all of it: [openapi.json](https://www.getlinea.app/openapi.json), also listed in the [API catalog](https://www.getlinea.app/.well-known/api-catalog). Its server is `https://api.getlinea.app`.
 
-The hosted API is in early access and not generally available yet, so there is nothing to call at that address today. Until it is, call an API you can reach with the SDK's `baseUrl` (see [Config](/docs/reference/config)).
+The hosted `/v1` API opens to early-access workspaces on 14 January 2027. Before launch, use the SDK's `baseUrl` to point to an API you can reach (see [Config](/docs/reference/config)).
 
-This page lists the 50 operations in `operationRegistry` at commit `d8ce4e5`. Shapes, rate limits, and idempotency notes are in the generated [route reference](https://github.com/linea-org/linea/blob/d8ce4e5ac7d53de54e01b511e48d3b7dda401eca/docs/route-reference.md). Do not treat a path as a compatibility contract unless it appears there.
+This page lists the 51 operations in `operationRegistry` at commit `56e94d1`. Shapes, rate limits, and idempotency notes are in the generated [route reference](https://github.com/linea-org/linea/blob/56e94d1b980199f3e27a90172fa44376dbcdb183/docs/route-reference.md).
 
 SDK methods for these operations are on the [SDK](/docs/reference/sdk) page. Paths that only the workspace `Linea` client calls, and that are missing here, are not registry operations.
 
@@ -46,6 +46,7 @@ Authorization `start` and `exchange` use no credential. Creating the session sen
 | `startEndUserAuthorization`       | `POST /v1/user-sessions/authorization`                              | 201    |
 | `exchangeEndUserAuthorization`    | `POST /v1/user-sessions/exchange`                                   | 201    |
 | `createEndUserSession`            | `POST /v1/user-sessions`                                            | 201    |
+| `refreshEndUserSession`           | `POST /v1/user-sessions/current/refresh`                            | 200    |
 | `revokeEndUserSession`            | `DELETE /v1/user-sessions/current`                                  | 204    |
 | `createEndUserConversation`       | `POST /v1/user/conversations`                                       | 201    |
 | `listEndUserConversations`        | `GET /v1/user/conversations`                                        | 200    |
@@ -75,7 +76,7 @@ Authorization `start` and `exchange` use no credential. Creating the session sen
 
 ## Workspace session
 
-These operations authenticate a workspace administrator session. The connection admin client sends that session as a `Cookie` header.
+These operations accept a workspace administrator session. The SDK does not take a session cookie. With `LineaOperator`, use a workspace key with `connections:admin` for `listEnvironmentConnections`, `getConnectionAuthorities`, and `grantConnectionAccess`.
 
 | Operation                            | Method and path                                                                                             | Status |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------ |

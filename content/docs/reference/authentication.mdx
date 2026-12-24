@@ -6,13 +6,13 @@ icon: KeyRound
 
 `OperationDefinition` allows five `auth.kind` values: `none`, `workspace_session`, `workspace_key`, `environment_key`, and `end_user_session`.
 
-| Kind                | Who presents it                               | Header                                                       |
-| ------------------- | --------------------------------------------- | ------------------------------------------------------------ |
-| `none`              | The End-User authorization start and exchange | No credential header                                         |
-| `environment_key`   | A backend for one Environment                 | `Authorization: Bearer <key>`                                |
-| `workspace_key`     | A backend for workspace-scoped registry calls | `Authorization: Bearer <key>`                                |
-| `workspace_session` | A signed-in workspace administrator           | `Cookie` set to the session cookie you pass the admin client |
-| `end_user_session`  | A browser, edge, or native End-User client    | `Authorization: DPoP <access token>` and `DPoP`              |
+| Kind                | Who presents it                               | Header                                          |
+| ------------------- | --------------------------------------------- | ----------------------------------------------- |
+| `none`              | The End-User authorization start and exchange | No credential header                            |
+| `environment_key`   | A backend for one Environment                 | `Authorization: Bearer <key>`                   |
+| `workspace_key`     | A backend for workspace-scoped registry calls | `Authorization: Bearer <key>`                   |
+| `workspace_session` | A signed-in workspace administrator           | Dashboard session cookie                        |
+| `end_user_session`  | A browser, edge, or native End-User client    | `Authorization: DPoP <access token>` and `DPoP` |
 
 ## Key format
 
@@ -21,7 +21,7 @@ icon: KeyRound
 | Environment key | `lin_env_`                | `environmentKey(value)`             |
 | Workspace key   | `lin_` and not `lin_env_` | `new Linea({ apiKey })` checks this |
 
-An Environment key cannot construct `Linea`. A workspace key cannot construct `LineaEnvironmentClient`.
+An Environment key cannot construct `Linea`. A workspace key cannot construct `LineaEnvironment`.
 
 Environment key scopes are `subjects:provision`, `executions:read`, `executions:start`, `executions:cancel`, `conversations:read`, `conversations:write`, `events:read`, `audit:read`, and `webhooks:read`.
 
@@ -37,15 +37,15 @@ The hosted dashboard is where you create keys. The SDK README describes workspac
 
 Session requests may include `origin`. The protocol schema marks it optional. The SDK builds the `DPoP` proof over the method and URL.
 
-`session()` on the client returns public metadata or `undefined`. Expired sessions are dropped with their proof key. There is no refresh operation in the registry.
+`session.get()` on the client returns public metadata or `undefined`. Expired sessions are dropped with their proof key. `session.refresh()` gets a fresh session on the same proof key while the session is still valid.
 
 ## What each credential is for
 
-| Credential        | Registered use                                                             |
-| ----------------- | -------------------------------------------------------------------------- |
-| Environment key   | Subjects, Conversations, Executions, Environment audit, webhook deliveries |
-| Workspace key     | Workspace connector audit, regression reads                                |
-| Workspace session | Shared Connections, regression writes, triggering a regression run         |
-| End-User Session  | The `/v1/user/*` operations and session revoke                             |
+| Credential        | Registered use                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| Environment key   | Subjects, Conversations, Executions, Environment audit, webhook deliveries                         |
+| Workspace key     | Shared Connection list, authorities and access grants; workspace connector audit; regression reads |
+| Workspace session | Dashboard-only Connection management and regression writes                                         |
+| End-User Session  | The `/v1/user/*` operations and session revoke                                                     |
 
-Member sessions for the hosted dashboard are not a registered public credential. The connection admin client is the public way to present a workspace session, and only for the operations it wraps.
+The SDK does not accept a dashboard session cookie. Use `LineaOperator` with a workspace key for the shared Connection operations it exposes.

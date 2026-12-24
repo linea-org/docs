@@ -6,7 +6,7 @@ icon: GitBranch
 
 An Execution runs the version its Environment selects, not the latest published one.
 
-Publishing a version and binding it to an Environment need a signed-in workspace admin. The SDK README states that those two actions happen in the hosted dashboard, not through a workspace API key. The public operation registry has no publish or bind operation.
+Publishing a version and binding it to an Environment are dashboard-only. Both require a signed-in workspace admin, not a workspace API key.
 
 ## Names you will see
 
@@ -43,28 +43,28 @@ const workflow = await linea.workflows.create({
   },
 })
 
-await linea.workflows.saveDraft(workflow.id, nextGraph)
+await linea.workflows.replaceDraft(workflow.id, nextGraph)
 const version = await linea.workflows.createVersion(workflow.id, {
   graph: nextGraph,
   message: "Add the triage step",
 })
 ```
 
-Those workspace paths are not registry operations. Registered runtime ids are UUIDs. `saveDraft` writes the unpublished working copy. Runs keep using the published version. `createVersion` stores a `WorkflowVersion` with `graph`, `contentHash`, and optional `workflowContractRevisionId`. `publishedAt` stays unset until the hosted dashboard publishes it.
+Those workspace paths are not registry operations. Registered runtime ids are UUIDs. `replaceDraft` writes the unpublished working copy. Runs keep using the published version. `createVersion` stores a `WorkflowVersion` with `graph`, `contentHash`, and optional `workflowContractRevisionId`. `publishedAt` stays unset until the hosted dashboard publishes it.
 
-`linea.workflows.run(workflow.id, { triggerPayload: { ticketId: "T-123" } })` starts the version bound to the dev Environment. The body field on that client is `triggerPayload`, not `input`; `input` is the field on `startExecution` below. Production starts use an Environment key.
+`linea.executions.start(workflow.id, { input: { ticketId: "T-123" } })` starts the version bound to the dev Environment. Production starts use an Environment key.
 
 ## Start the bound version
 
 ```ts
-import { LineaEnvironmentClient, environmentKey } from "@linealabs/sdk/server"
+import { LineaEnvironment, environmentKey } from "@linealabs/sdk/server"
 
-const production = new LineaEnvironmentClient({
+const production = new LineaEnvironment({
   environmentId: process.env.LINEA_ENVIRONMENT_ID!,
   environmentKey: environmentKey(process.env.LINEA_ENVIRONMENT_KEY!),
 })
 
-const started = await production.startExecution({
+const started = await production.executions.start({
   workflowId: process.env.LINEA_WORKFLOW_ID!,
   externalSubjectId: process.env.LINEA_SUBJECT_ID!,
   input: { ticketId: "T-123" },
@@ -73,6 +73,6 @@ const started = await production.startExecution({
 
 Use `agentId` instead of `workflowId` to start an Agent. Do not send both. The binding must allow backend starts. When it does not, the stable errors are `workflow_binding_not_found`, `workflow_binding_disabled`, `workflow_start_not_allowed`, or `workflow_binding_incompatible`.
 
-`waitForExecution` polls `getExecution` every second until status is `succeeded`, `failed`, or `cancelled`. The default timeout is five minutes (`timeoutMs: 300000`). A `paused` Execution keeps the poll waiting.
+`executions.wait` polls `executions.get` every second until status is `succeeded`, `failed`, or `cancelled`. The default timeout is five minutes (`timeoutMs: 300000`). A `paused` Execution keeps the poll waiting.
 
 End-User sessions can start a Workflow with `workflowId`. They cannot start an Agent. `startEndUserExecution` has no `agentId` field.
