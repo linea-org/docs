@@ -4,80 +4,81 @@ description: Public clients in @linealabs/sdk and @linealabs/sdk-react, and the 
 icon: Boxes
 ---
 
-Packages at commit `d8ce4e5`. Neither package is on npm. `@linealabs/protocol` is a workspace package bundled into the SDKs. Its export paths are `.`, `./errors`, `./events`, `./operations`, `./resources`, `./shared`, and `./webhooks`.
+Build the SDKs from source before the npm release. `@linealabs/protocol` is a workspace package bundled into the SDKs. Its export paths are `.`, `./errors`, `./events`, `./operations`, `./resources`, `./shared`, and `./webhooks`.
 
-| Package                | Entry          | Use                                                             |
-| ---------------------- | -------------- | --------------------------------------------------------------- |
-| `@linealabs/sdk`       | `.`            | `Linea`, errors, and server re-exports                          |
-| `@linealabs/sdk`       | `./server`     | `Linea`, `LineaEnvironmentClient`, `LineaConnectionAdminClient` |
-| `@linealabs/sdk`       | `./user`       | `LineaUserClient`                                               |
-| `@linealabs/sdk`       | `./webhooks`   | `verifyWebhook`                                                 |
-| `@linealabs/sdk-react` | `.`            | Hooks and `ApprovalRequest`                                     |
-| `@linealabs/sdk-react` | `./copilotkit` | `CopilotKitApprovalAction`                                      |
+| Package                | Entry          | Use                                          |
+| ---------------------- | -------------- | -------------------------------------------- |
+| `@linealabs/sdk`       | `.`            | `Linea`, errors, and server re-exports       |
+| `@linealabs/sdk`       | `./server`     | `Linea`, `LineaEnvironment`, `LineaOperator` |
+| `@linealabs/sdk`       | `./user`       | `LineaUser`                                  |
+| `@linealabs/sdk`       | `./webhooks`   | `verifyWebhook`                              |
+| `@linealabs/sdk-react` | `.`            | Hooks and `ApprovalRequestCard`              |
+| `@linealabs/sdk-react` | `./copilotkit` | `CopilotKitApprovalAction`                   |
 
 Default API origin is `https://api.getlinea.app`. See [Config](/docs/reference/config).
 
-## LineaEnvironmentClient
+## LineaEnvironment
 
-Import from `@linealabs/sdk/server`. Every method calls a registered operation. The client sends `Idempotency-Key` on mutations and generates one when you omit it.
+Import from `@linealabs/sdk/server`. Its requests use registered operations. The client sends `Idempotency-Key` on mutations that require it and generates one when you omit it.
 
-| Method                  | Operation                             |
-| ----------------------- | ------------------------------------- |
-| `provisionSubject`      | `provisionEnvironmentSubject`         |
-| `createConversation`    | `createEnvironmentConversation`       |
-| `listConversations`     | `listEnvironmentConversations`        |
-| `getConversation`       | `getEnvironmentConversation`          |
-| `startExecution`        | `startEnvironmentExecution`           |
-| `getExecution`          | `getEnvironmentExecution`             |
-| `waitForExecution`      | Polls `getExecution`                  |
-| `cancelExecution`       | `cancelEnvironmentExecution`          |
-| `listWebhookDeliveries` | `listWebhookDeliveries`               |
-| `listAuditEvents`       | `listEnvironmentConnectorAuditEvents` |
+| Method                   | Operation                             |
+| ------------------------ | ------------------------------------- |
+| `subjects.provision`     | `provisionEnvironmentSubject`         |
+| `conversations.create`   | `createEnvironmentConversation`       |
+| `conversations.list`     | `listEnvironmentConversations`        |
+| `conversations.get`      | `getEnvironmentConversation`          |
+| `executions.start`       | `startEnvironmentExecution`           |
+| `executions.get`         | `getEnvironmentExecution`             |
+| `executions.wait`        | Polls `executions.get`                |
+| `executions.cancel`      | `cancelEnvironmentExecution`          |
+| `webhookDeliveries.list` | `listWebhookDeliveries`               |
+| `auditEvents.list`       | `listEnvironmentConnectorAuditEvents` |
 
-`startExecution` accepts a Workflow body (`workflowId`, `externalSubjectId`, optional `conversationId`, `input`) or an Agent body (`agentId`, `externalSubjectId`, `input`).
+`executions.start` accepts a Workflow body (`workflowId`, `externalSubjectId`, optional `conversationId`, `input`) or an Agent body (`agentId`, `externalSubjectId`, `input`).
 
-`waitForExecution` uses `intervalMs` (default `1000`) and `timeoutMs` (default `300000`). It returns when status is `succeeded`, `failed`, or `cancelled`. `paused` keeps waiting. The deadline throws `LineaTimeoutError`.
+`executions.wait` uses `intervalMs` (default `1000`) and `timeoutMs` (default `300000`). It returns when status is `succeeded`, `failed`, or `cancelled`. `paused` keeps waiting. The deadline throws `LineaTimeoutError`.
 
-## LineaUserClient
+## LineaUser
 
 Import from `@linealabs/sdk/user`. This entry does not accept an API key.
 
-| Method                          | Operation                                                   |
-| ------------------------------- | ----------------------------------------------------------- |
-| `startAuthorization`            | `startEndUserAuthorization`                                 |
-| `completeAuthorization`         | `exchangeEndUserAuthorization`, then `createEndUserSession` |
-| `revoke`                        | `revokeEndUserSession`                                      |
-| `startConnectionAuthorization`  | `startConnectionAuthorization`                              |
-| `launchConnectionAuthorization` | `launchConnectionAuthorization`                             |
-| `getConnectionAuthorization`    | `getConnectionAuthorization`                                |
-| `listConnections`               | `listConnections`                                           |
-| `getConnection`                 | `getConnection`                                             |
-| `startConnectionScopeUpgrade`   | `startConnectionScopeUpgrade`                               |
-| `listConnectionUses`            | `listConnectionUses`                                        |
-| `revokeConnection`              | `revokeConnection`                                          |
-| `createConversation`            | `createEndUserConversation`                                 |
-| `listConversations`             | `listEndUserConversations`                                  |
-| `getConversation`               | `getEndUserConversation`                                    |
-| `sendMessage`                   | `createEndUserMessage`                                      |
-| `listMessages`                  | `listEndUserMessages`                                       |
-| `startExecution`                | `startEndUserExecution`                                     |
-| `getExecution`                  | `getEndUserExecution`                                       |
-| `listApprovalRequests`          | `listEndUserApprovalRequests`                               |
-| `getApprovalRequest`            | `getEndUserApprovalRequest`                                 |
-| `decide`                        | `decideEndUserApprovalRequest`                              |
-| `listPendingActionIntents`      | `listPendingActionIntents`                                  |
-| `listAuditEvents`               | `listEndUserConnectorAuditEvents`                           |
-| `streamEvents`                  | `streamEndUserEvents`                                       |
+| Method                            | Operation                                                   |
+| --------------------------------- | ----------------------------------------------------------- |
+| `session.startAuthorization`      | `startEndUserAuthorization`                                 |
+| `session.completeAuthorization`   | `exchangeEndUserAuthorization`, then `createEndUserSession` |
+| `session.refresh`                 | `refreshEndUserSession`                                     |
+| `session.revoke`                  | `revokeEndUserSession`                                      |
+| `connections.startAuthorization`  | `startConnectionAuthorization`                              |
+| `connections.launchAuthorization` | `launchConnectionAuthorization`                             |
+| `connections.getAuthorization`    | `getConnectionAuthorization`                                |
+| `connections.list`                | `listConnections`                                           |
+| `connections.get`                 | `getConnection`                                             |
+| `connections.startScopeUpgrade`   | `startConnectionScopeUpgrade`                               |
+| `connections.listUses`            | `listConnectionUses`                                        |
+| `connections.revoke`              | `revokeConnection`                                          |
+| `conversations.create`            | `createEndUserConversation`                                 |
+| `conversations.list`              | `listEndUserConversations`                                  |
+| `conversations.get`               | `getEndUserConversation`                                    |
+| `messages.create`                 | `createEndUserMessage`                                      |
+| `messages.list`                   | `listEndUserMessages`                                       |
+| `executions.start`                | `startEndUserExecution`                                     |
+| `executions.get`                  | `getEndUserExecution`                                       |
+| `approvalRequests.list`           | `listEndUserApprovalRequests`                               |
+| `approvalRequests.get`            | `getEndUserApprovalRequest`                                 |
+| `approvalRequests.decide`         | `decideEndUserApprovalRequest`                              |
+| `pendingActionIntents.list`       | `listPendingActionIntents`                                  |
+| `auditEvents.list`                | `listEndUserConnectorAuditEvents`                           |
+| `events.stream`                   | `streamEndUserEvents`                                       |
 
-`startExecution` takes `workflowId`, optional `conversationId`, and `input`. It returns a `LineaExecutionHandle`.
+`executions.start` takes `workflowId`, optional `conversationId`, and `input`. It returns an `ExecutionHandle`.
 
-`streamEvents` uses `Last-Event-ID` and can emit `{ kind: "reconciled", approvalRequests }`. Unknown event types are skipped. Options include `conversationId`, `eventType`, `signal`, and `reconnectDelayMs`.
+`events.stream` uses `Last-Event-ID` and can emit `{ kind: "reconciled", approvalRequests }`. Unknown event types are skipped. Options include `conversationId`, `eventType`, `signal`, and `reconnectDelayMs`.
 
-Browsers store session state in IndexedDB. Edge runtimes keep it in memory. React Native must pass `storage` and `proofKeys`. `proofKeys` returns a key id and public JWK. Private key material stays in the platform key store.
+Browsers store session state in IndexedDB. Runtimes without IndexedDB, including edge runtimes and React Native, must supply `storage` and `proofKeys` for session operations. `proofKeys` returns a key id and public JWK. Private key material stays in the platform key store.
 
-## LineaConnectionAdminClient
+## LineaOperator
 
-Import from `@linealabs/sdk/server`. Construct it with `sessionCookie`. Methods map to the shared-connection operations: `listConnections`, `createGithubInstallation`, `getAuthorities`, `grantAccess`, `revokeAccess`, `assignReviewer`, `revokeReviewer`, `revokeConnection`. `listAuditEvents` calls `listWorkspaceConnectorAuditEvents` with the client's `environmentId` as a query.
+Import from `@linealabs/sdk/server`. Construct it with `environmentId` and a workspace `apiKey`. `connections.list`, `connections.getAuthorities`, and `connections.grantAccess` require `connections:admin`. `auditEvents.list` requires `audit:read`. Creating or revoking shared Connections, withdrawing access, and assigning or removing reviewers are dashboard-only.
 
 ## Linea workspace client
 
@@ -94,13 +95,12 @@ The client prefixes every path with `/v1`. It does not retry.
 | `create`        | `POST /v1/workflows`                                         |
 | `update`        | `PATCH /v1/workflows/{workflowId}`                           |
 | `archive`       | `PATCH /v1/workflows/{workflowId}` with `{ archived: true }` |
-| `saveDraft`     | `PUT /v1/workflows/{workflowId}/draft` with `{ graph }`      |
+| `replaceDraft`  | `PUT /v1/workflows/{workflowId}/draft` with `{ graph }`      |
 | `createVersion` | `POST /v1/workflows/{workflowId}/versions`                   |
 | `listVersions`  | `GET /v1/workflows/{workflowId}/versions`                    |
 | `getVersion`    | `GET /v1/workflows/{workflowId}/versions/{versionId}`        |
-| `run`           | `POST /v1/workflows/{workflowId}/executions`                 |
 
-`create` body is `applicationId`, `name`, `slug`, optional `description`, optional `graph`. `run` body is `triggerPayload` and optional `externalSubjectId`. `run` starts the version bound to the dev Environment.
+`create` body is `applicationId`, `name`, `slug`, optional `description`, optional `graph`.
 
 `WorkflowGraph` is `{ version: 1, trigger, entryNodeId, nodes, edges }`. `trigger.type` is `manual`, `schedule` (`cron`, `timezone`), `webhook`, or `api`. Node `type` is one of:
 
@@ -115,7 +115,8 @@ The client prefixes every path with `/v1`. It does not retry.
 | `get`             | `GET /v1/workspace/executions/{executionId}` |
 | `list`            | `GET /v1/executions`                         |
 | `listForWorkflow` | `GET /v1/workflows/{workflowId}/executions`  |
-| `countNew`        | `GET /v1/executions/new-count`               |
+| `count`           | `GET /v1/executions/new-count`               |
+| `start`           | `POST /v1/workflows/{workflowId}/executions` |
 | `wait`            | Polls `get`                                  |
 
 `list` query is `status`, `trigger`, `sort`, and `cursor`. `sort` is `workflow`, `status`, `trigger`, `duration`, `cost`, or `when`, plus `.asc` or `.desc`. The page is `{ executions, hasMore, nextCursor, changed, total }`. `total` is informational. A cursor is valid only with the sort that issued it. When `changed` is true, start again from the first page if you need every run once.
@@ -124,7 +125,7 @@ The client prefixes every path with `/v1`. It does not retry.
 
 `get` returns `{ execution, steps, nodeConfigs, replayable, waitingNodes, pausedAtNode }`. `costMicros` on the execution and on each step is a decimal string.
 
-`wait` uses the same defaults as `waitForExecution`.
+`start(workflowId, { input })` starts the version bound to the Development Environment. Production starts use `LineaEnvironment`. `wait` uses the same defaults as `LineaEnvironment.executions.wait`.
 
 ### signals
 
@@ -150,15 +151,15 @@ The client prefixes every path with `/v1`. It does not retry.
 
 ## React hooks
 
-| Export                                    | Role                                        |
-| ----------------------------------------- | ------------------------------------------- |
-| `LineaUserProvider`, `useLineaUserClient` | Holds a `LineaUserClient`                   |
-| `useConversation`                         | Conversation state                          |
-| `useExecution`                            | Execution state                             |
-| `useApprovalRequests`                     | Approval list and connection state          |
-| `useDecision`                             | Calls `decide`                              |
-| `ApprovalRequest`                         | Presentation for one request                |
-| `CopilotKitApprovalAction`                | Renders `linea_approval_request` tool calls |
+| Export                              | Role                                        |
+| ----------------------------------- | ------------------------------------------- |
+| `LineaUserProvider`, `useLineaUser` | Holds a `LineaUser`                         |
+| `useConversation`                   | Conversation state                          |
+| `useExecution`                      | Execution state                             |
+| `useApprovalRequests`               | Approval list and connection state          |
+| `useDecision`                       | Calls `approvalRequests.decide`             |
+| `ApprovalRequestCard`               | Presentation for one request                |
+| `CopilotKitApprovalAction`          | Renders `linea_approval_request` tool calls |
 
 `useDecision` returns `decide(approvalRequestId, input)`. `input.decision` is `approved` or `rejected`.
 
@@ -175,6 +176,6 @@ Unknown event types return `valid: true` and `envelope: null`. Known `type` valu
 | `LineaApiError`      | The server returned an error status. `status`, `message`, and `body` are set. |
 | `LineaNetworkError`  | The request produced no usable response.                                      |
 | `LineaProtocolError` | A protocol client received a body or status it does not accept.               |
-| `LineaTimeoutError`  | `wait` or `waitForExecution` passed `timeoutMs`.                              |
+| `LineaTimeoutError`  | `executions.wait` passed `timeoutMs`.                                         |
 
 The user client throws `LineaUserApiError`, `LineaUserNetworkError`, `LineaUserProtocolError`, and `LineaUserSessionError`.

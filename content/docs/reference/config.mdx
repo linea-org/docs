@@ -6,26 +6,25 @@ icon: Settings
 
 ## SDK clients
 
-| Option           | Clients                                                                            | Constraint                                                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `baseUrl`        | `Linea`, `LineaEnvironmentClient`, `LineaUserClient`, `LineaConnectionAdminClient` | Origin only, no `/v1` suffix. Default `https://api.getlinea.app`. `https` is required. `http` is allowed for `localhost`, `127.0.0.1`, and `[::1]`. |
-| `apiKey`         | `Linea`                                                                            | Workspace key. Required.                                                                                                                            |
-| `environmentKey` | `LineaEnvironmentClient`                                                           | Value returned by `environmentKey()`. Required.                                                                                                     |
-| `environmentId`  | `LineaEnvironmentClient`, `LineaUserClient`, `LineaConnectionAdminClient`          | Required. On registered environment and end-user operations this id is a UUID (`publicRuntimeIdSchema`).                                            |
-| `sessionCookie`  | `LineaConnectionAdminClient`                                                       | Workspace administrator cookie. Sent as `Cookie`.                                                                                                   |
-| `fetch`          | `LineaUserClient`                                                                  | Defaults to `globalThis.fetch`.                                                                                                                     |
-| `crypto`         | `LineaUserClient`                                                                  | Defaults to `globalThis.crypto`. Web Crypto is required.                                                                                            |
-| `storage`        | `LineaUserClient`                                                                  | Durable session store. Required for React Native.                                                                                                   |
-| `proofKeys`      | `LineaUserClient`                                                                  | Key store that returns an id and public JWK. Required for React Native.                                                                             |
+| Option           | Clients                                                   | Constraint                                                                                                                                          |
+| ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`        | `Linea`, `LineaEnvironment`, `LineaUser`, `LineaOperator` | Origin only, no `/v1` suffix. Default `https://api.getlinea.app`. `https` is required. `http` is allowed for `localhost`, `127.0.0.1`, and `[::1]`. |
+| `apiKey`         | `Linea`, `LineaOperator`                                  | Workspace key. Required. Operator Connection calls need `connections:admin`; audit reads need `audit:read`.                                         |
+| `environmentKey` | `LineaEnvironment`                                        | Value returned by `environmentKey()`. Required.                                                                                                     |
+| `environmentId`  | `LineaEnvironment`, `LineaUser`, `LineaOperator`          | Required. On registered environment and end-user operations this id is a UUID (`publicRuntimeIdSchema`).                                            |
+| `fetch`          | `LineaUser`                                               | Defaults to `globalThis.fetch`.                                                                                                                     |
+| `crypto`         | `LineaUser`                                               | Defaults to `globalThis.crypto`. Web Crypto is required.                                                                                            |
+| `storage`        | `LineaUser`                                               | Durable session store. Required for React Native.                                                                                                   |
+| `proofKeys`      | `LineaUser`                                               | Key store that returns an id and public JWK. Required for React Native.                                                                             |
 
-`WaitOptions` on `wait` and `waitForExecution`:
+`WaitOptions` on `executions.wait` for `Linea` and `LineaEnvironment`:
 
 | Option       | Default  |
 | ------------ | -------- |
 | `intervalMs` | `1000`   |
 | `timeoutMs`  | `300000` |
 
-The company app example reads `LINEA_API_URL` and passes it as `baseUrl`. Its own default is `http://localhost:3000`, which is separate from the SDK default.
+The `hello-agent` example reads `LINEA_API_URL` and passes it as `baseUrl`. If unset, it uses the SDK default.
 
 ## Docs site
 

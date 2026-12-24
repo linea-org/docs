@@ -31,7 +31,7 @@ flowchart LR
   Binding --> Exec
 ```
 
-`saveDraft` updates the working copy. `createVersion` stores a version and a `contentHash`. `publishedAt` on that version stays empty until the hosted workspace publishes it. `linea.workflows.run` starts the version bound to the dev Environment. `LineaEnvironmentClient.startExecution` starts the version bound to the Environment of the key, and can start an Agent by `agentId`.
+`workflows.replaceDraft` updates the working copy. `workflows.createVersion` stores a version and a `contentHash`. `publishedAt` stays empty until a workspace admin publishes the version in the dashboard. On `Linea`, `executions.start` starts the version bound to the dev Environment. On `LineaEnvironment`, `executions.start` starts the version bound to the key's Environment, and can also start a deployed Agent by `agentId`.
 
 A workspace execution record stores `workflowVersionId`, `environmentId`, and `environment` (`draft`, `dev`, or `production`). Read `workflowVersionId` to see which version that record ran. Conversation resources use `dev` and `production` only.
 
