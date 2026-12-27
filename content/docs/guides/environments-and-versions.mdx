@@ -25,7 +25,10 @@ A binding (`environmentWorkflowBindingSchema`) stores `workflowVersionId`, `work
 ```ts
 import { Linea } from "@linealabs/sdk"
 
-const linea = new Linea({ apiKey: process.env.LINEA_API_KEY! })
+const linea = new Linea({
+  apiKey: process.env.LINEA_API_KEY!,
+  baseUrl: "https://api.getlinea.app",
+})
 
 const workflow = await linea.workflows.create({
   applicationId: "app_123",
@@ -62,6 +65,7 @@ import { LineaEnvironment, environmentKey } from "@linealabs/sdk/server"
 const production = new LineaEnvironment({
   environmentId: process.env.LINEA_ENVIRONMENT_ID!,
   environmentKey: environmentKey(process.env.LINEA_ENVIRONMENT_KEY!),
+  baseUrl: "https://api.getlinea.app",
 })
 
 const started = await production.executions.start({

@@ -20,6 +20,7 @@ import { LineaOperator } from "@linealabs/sdk/server"
 const operator = new LineaOperator({
   environmentId: process.env.LINEA_ENVIRONMENT_ID!,
   apiKey: process.env.LINEA_API_KEY!,
+  baseUrl: "https://api.getlinea.app",
 })
 
 const connections = await operator.connections.list()
@@ -38,6 +39,7 @@ import { LineaUser } from "@linealabs/sdk/user"
 
 const client = new LineaUser({
   environmentId: process.env.LINEA_ENVIRONMENT_ID!,
+  baseUrl: "https://api.getlinea.app",
 })
 
 const authorization = await client.connections.startAuthorization({

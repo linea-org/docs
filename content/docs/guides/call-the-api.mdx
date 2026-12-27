@@ -27,6 +27,7 @@ import { LineaEnvironment, environmentKey } from "@linealabs/sdk/server"
 const client = new LineaEnvironment({
   environmentId: process.env.LINEA_ENVIRONMENT_ID!,
   environmentKey: environmentKey(process.env.LINEA_ENVIRONMENT_KEY!),
+  baseUrl: "https://api.getlinea.app",
 })
 
 const execution = await client.executions.start(
@@ -62,7 +63,10 @@ The browser client runs authorization. It creates the PKCE verifier, checks `sta
 ```ts
 import { LineaUser } from "@linealabs/sdk/user"
 
-const client = new LineaUser({ environmentId })
+const client = new LineaUser({
+  environmentId,
+  baseUrl: "https://api.getlinea.app",
+})
 const authorization = await client.session.startAuthorization({
   redirectUri: `${location.origin}/oidc/callback`,
 })
