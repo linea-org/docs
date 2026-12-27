@@ -15,6 +15,7 @@ import { LineaUser } from "@linealabs/sdk/user"
 
 const client = new LineaUser({
   environmentId: process.env.LINEA_ENVIRONMENT_ID!,
+  baseUrl: "https://api.getlinea.app",
 })
 
 // After completing End-User authorization:
