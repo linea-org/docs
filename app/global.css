@@ -91,15 +91,6 @@ html > body[data-scroll-locked] {
   border-inline-end: 1px solid var(--color-fd-border);
 }
 
-:is(#nd-sidebar, #nd-sidebar-mobile) button[aria-expanded]:has(> [data-icon]) {
-  color: var(--color-fd-foreground);
-}
-
-:is(#nd-sidebar, #nd-sidebar-mobile)
-  div:has(> button[aria-expanded] > [data-icon]) {
-  margin-top: calc(6 * var(--spacing));
-}
-
 [data-docs-chat] {
   right: 0 !important;
   margin-right: 0 !important;
