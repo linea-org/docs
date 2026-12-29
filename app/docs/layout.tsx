@@ -3,6 +3,7 @@ import {
   DocsMobileAskTrigger,
 } from "@/components/docs-assistant"
 import { DocsSidebarBanner } from "@/components/docs-sidebar-banner"
+import { DocsSidebarFolder } from "@/components/docs-sidebar-folder"
 import { DocsSidebarFooter } from "@/components/docs-sidebar-footer"
 import { docsOptions } from "@/lib/layout.shared"
 import { source } from "@/lib/source"
@@ -18,6 +19,7 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
       sidebar={{
         banner: DocsSidebarBanner,
         footer: DocsSidebarFooter,
+        components: { Folder: DocsSidebarFolder },
       }}
       nav={{
         ...options.nav,
