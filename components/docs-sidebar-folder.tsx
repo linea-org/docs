@@ -47,7 +47,7 @@ export function DocsSidebarFolder({
     <SidebarFolder
       active={path.includes(item)}
       defaultOpen={item.defaultOpen}
-      className="mt-6"
+      className={item.children.length > 0 ? "mt-1.5 data-open:mb-2" : "mt-1.5"}
     >
       <div className="flex gap-0.5">
         <Heading item={item} />
