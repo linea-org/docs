@@ -1,14 +1,4 @@
 {
   "title": "Linea Docs",
-  "pages": [
-    "index",
-    "---Getting started---",
-    "getting-started",
-    "---How-to guides---",
-    "guides",
-    "---Reference---",
-    "reference",
-    "---Explanation---",
-    "explanation"
-  ]
+  "pages": ["index", "getting-started", "guides", "reference", "explanation"]
 }
