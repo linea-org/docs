@@ -11,7 +11,7 @@ Build the SDKs from source before the npm release. `@linealabs/protocol` is a wo
 | `@linealabs/sdk`       | `.`            | `Linea`, errors, and server re-exports       |
 | `@linealabs/sdk`       | `./server`     | `Linea`, `LineaEnvironment`, `LineaOperator` |
 | `@linealabs/sdk`       | `./user`       | `LineaUser`                                  |
-| `@linealabs/sdk`       | `./webhooks`   | `verifyWebhook`                              |
+| `@linealabs/sdk`       | `./webhooks`   | `verifyWebhook`, `routeWebhookEvent`         |
 | `@linealabs/sdk-react` | `.`            | Hooks and `ApprovalRequestCard`              |
 | `@linealabs/sdk-react` | `./copilotkit` | `CopilotKitApprovalAction`                   |
 
@@ -76,6 +76,8 @@ Import from `@linealabs/sdk/user`. This entry does not accept an API key.
 
 Browsers store session state in IndexedDB. Runtimes without IndexedDB, including edge runtimes and React Native, must supply `storage` and `proofKeys` for session operations. `proofKeys` returns a key id and public JWK. Private key material stays in the platform key store.
 
+The [SDK README](https://github.com/linea-org/linea/blob/main/packages/sdk/README.md#what-the-browser-stores) lists what the browser stores and when each record is removed.
+
 ## LineaOperator
 
 Import from `@linealabs/sdk/server`. Construct it with `environmentId` and a workspace `apiKey`. `connections.list`, `connections.getAuthorities`, and `connections.grantAccess` require `connections:admin`. `auditEvents.list` requires `audit:read`. Creating or revoking shared Connections, withdrawing access, and assigning or removing reviewers are dashboard-only.
@@ -106,7 +108,7 @@ The client prefixes every path with `/v1`. It does not retry.
 
 `start`, `end`, `http`, `connector`, `transform`, `branch`, `ai`, `agent`, `extract`, `evaluator`, `approval`, `memory`, `wait`, `datetime`, `filter`, `merge`, `variables`.
 
-`config` is an open record. The protocol does not define per-node options.
+`config` is an open record. For an `ai` node, the SDK also exports `AiNodeConfig` and `AiWorkflowNode`: write `satisfies AiWorkflowNode` on the node to have TypeScript check its `config`. The protocol does not define options for the other node types.
 
 ### executions
 
@@ -161,6 +163,8 @@ The client prefixes every path with `/v1`. It does not retry.
 | `ApprovalRequestCard`               | Presentation for one request                |
 | `CopilotKitApprovalAction`          | Renders `linea_approval_request` tool calls |
 
+`useConversation` loads a Conversation and its Messages once and adds the ones you send with `sendMessage`. The API has no event for a new Message, so a Message written elsewhere appears after `refresh()`.
+
 `useDecision` returns `decide(approvalRequestId, input)`. `input.decision` is `approved` or `rejected`.
 
 ## Webhooks
@@ -168,6 +172,8 @@ The client prefixes every path with `/v1`. It does not retry.
 `verifyWebhook` checks an HMAC-SHA256 signature. The signed payload is `timestamp`, `.`, `eventId`, `.`, then the raw body. The header value matches `v1=` plus 64 hex characters. `timestampToleranceSeconds` is an integer from 1 to 300. A previous secret is accepted until `previousSecretExpiresAt`.
 
 Unknown event types return `valid: true` and `envelope: null`. Known `type` values are `execution.completed`, `execution.failed`, `approval_request.created`, `approval_request.decided`, `approval_request.cancelled`, `action_intent.executed`, `action_intent.failed`, and `connection.revoked`.
+
+`routeWebhookEvent` takes the verified envelope and an object of handlers keyed by event type, and types each handler's `data`. An event with no handler, or of an unknown type, does nothing. An error thrown by a handler is thrown on, so the request fails and Linea retries the delivery. [`examples/webhooks`](https://github.com/linea-org/linea/tree/main/examples/webhooks) is a server you can run.
 
 ## Errors thrown by the root client
 
@@ -177,5 +183,7 @@ Unknown event types return `valid: true` and `envelope: null`. Known `type` valu
 | `LineaNetworkError`  | The request produced no usable response.                                      |
 | `LineaProtocolError` | A protocol client received a body or status it does not accept.               |
 | `LineaTimeoutError`  | `executions.wait` passed `timeoutMs`.                                         |
+
+`LineaApiError.code` is `undefined` when the API sends no code and the status has no usual one, such as `409` or `500` on the workspace client.
 
 The user client throws `LineaUserApiError`, `LineaUserNetworkError`, `LineaUserProtocolError`, and `LineaUserSessionError`.

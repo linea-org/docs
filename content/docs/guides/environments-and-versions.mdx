@@ -31,7 +31,7 @@ const linea = new Linea({
 })
 
 const workflow = await linea.workflows.create({
-  applicationId: "app_123",
+  applicationId: process.env.LINEA_APPLICATION_ID!,
   name: "Support triage",
   slug: "support-triage",
   graph: {
