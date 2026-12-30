@@ -149,7 +149,7 @@ The client prefixes every path with `/v1`. It does not retry.
 | `regressions.getRun`    | `getRegressionRun`                  |
 | `auditEvents.list`      | `listWorkspaceConnectorAuditEvents` |
 
-`createRegressionCaseFromStep`, `createRegressionCaseFromFlag`, `archiveRegressionCase`, and `triggerRegressionRun` are registered and require a workspace administrator session. The SDK does not wrap them. The metadata says a workspace API key cannot call those writes.
+`createRegressionCaseFromStep`, `createRegressionCaseFromFlag`, `archiveRegressionCase`, `updateRegressionCaseAssertions`, and `triggerRegressionRun` are registered and require a workspace administrator session. The SDK does not wrap them. The metadata says a workspace API key cannot call those writes.
 
 ## React hooks
 
@@ -171,7 +171,7 @@ The client prefixes every path with `/v1`. It does not retry.
 
 `verifyWebhook` checks an HMAC-SHA256 signature. The signed payload is `timestamp`, `.`, `eventId`, `.`, then the raw body. The header value matches `v1=` plus 64 hex characters. `timestampToleranceSeconds` is an integer from 1 to 300. A previous secret is accepted until `previousSecretExpiresAt`.
 
-Unknown event types return `valid: true` and `envelope: null`. Known `type` values are `execution.completed`, `execution.failed`, `approval_request.created`, `approval_request.decided`, `approval_request.cancelled`, `action_intent.executed`, `action_intent.failed`, and `connection.revoked`.
+Unknown event types return `valid: true` and `envelope: null`. Known `type` values are `execution.completed`, `execution.failed`, `execution.cancelled`, `approval_request.created`, `approval_request.decided`, `approval_request.cancelled`, `action_intent.executed`, `action_intent.failed`, and `connection.revoked`.
 
 `routeWebhookEvent` takes the verified envelope and an object of handlers keyed by event type, and types each handler's `data`. An event with no handler, or of an unknown type, does nothing. An error thrown by a handler is thrown on, so the request fails and Linea retries the delivery. [`examples/webhooks`](https://github.com/linea-org/linea/tree/main/examples/webhooks) is a server you can run.
 
@@ -184,6 +184,6 @@ Unknown event types return `valid: true` and `envelope: null`. Known `type` valu
 | `LineaProtocolError` | A protocol client received a body or status it does not accept.               |
 | `LineaTimeoutError`  | `executions.wait` passed `timeoutMs`.                                         |
 
-`LineaApiError.code` is `undefined` when the API sends no code and the status has no usual one, such as `409` or `500` on the workspace client.
+`LineaApiError.code` is the code the API sent. If the response isn't from the API, as with a proxy, `code` is `undefined` and `message` is the HTTP status text, so decide based on `status`.
 
 The user client throws `LineaUserApiError`, `LineaUserNetworkError`, `LineaUserProtocolError`, and `LineaUserSessionError`.
