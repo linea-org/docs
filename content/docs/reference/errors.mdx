@@ -13,10 +13,13 @@ Registered operations return `{ error: { code, message } }`. `code` is one of th
 | `identity_exchange_failed`            | 401    |
 | `session_expired`                     | 401    |
 | `session_revoked`                     | 401    |
+| `session_rotated`                     | 401    |
+| `session_refresh_limit_reached`       | 401    |
 | `proof_invalid`                       | 401    |
 | `scope_denied`                        | 403    |
 | `connection_scope_insufficient`       | 403    |
 | `workflow_start_not_allowed`          | 403    |
+| `recent_authentication_required`      | 403    |
 | `resource_not_found`                  | 404    |
 | `workflow_binding_not_found`          | 404    |
 | `approval_request_wrong_subject`      | 404    |
@@ -32,8 +35,12 @@ Registered operations return `{ error: { code, message } }`. `code` is one of th
 | `workflow_binding_disabled`           | 409    |
 | `workflow_binding_incompatible`       | 409    |
 | `action_intent_stale`                 | 409    |
+| `conflict`                            | 409    |
 | `event_cursor_expired`                | 410    |
+| `payload_too_large`                   | 413    |
+| `unprocessable`                       | 422    |
 | `rate_limited`                        | 429    |
+| `internal_error`                      | 500    |
 | `identity_provider_unavailable`       | 503    |
 | `service_unavailable`                 | 503    |
 
