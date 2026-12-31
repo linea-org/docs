@@ -26,7 +26,11 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm audit --audit-level high
 ```
+
+The audit fails on high and critical advisories. If one has to be accepted,
+list its id in `package.json` under `pnpm.auditConfig.ignoreGhsas`.
 
 ## Content
 

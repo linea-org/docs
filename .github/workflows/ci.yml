@@ -50,3 +50,7 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      # An accepted advisory is listed by id in package.json under pnpm.auditConfig.ignoreGhsas
+      - name: Audit dependencies
+        run: pnpm audit --audit-level high
