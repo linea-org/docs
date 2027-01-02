@@ -3,7 +3,7 @@ import { createAnthropic } from "@ai-sdk/anthropic"
 import { createGroq } from "@ai-sdk/groq"
 import { createOpenAI } from "@ai-sdk/openai"
 import { createXai } from "@ai-sdk/xai"
-import type { LanguageModel } from "ai"
+import type { APICallError, LanguageModel } from "ai"
 
 const CONFIGURATION_ERROR =
   "Set a supported provider API key to enable docs chat. DOCS_AI_MODEL is optional."
@@ -40,8 +40,33 @@ export function resolveDocsModel() {
   throw new Error(CONFIGURATION_ERROR)
 }
 
+/** The provider can refuse a call, or send an error within an answer it has started. */
+type ProviderError = Partial<
+  Pick<APICallError, "statusCode" | "responseHeaders" | "responseBody">
+> & { type?: string }
+
+/** What a reader sees. The reason goes to the log. */
 export function getDocsModelError(error: unknown) {
-  return error instanceof Error && error.message === CONFIGURATION_ERROR
-    ? CONFIGURATION_ERROR
+  if (error instanceof Error && error.message === CONFIGURATION_ERROR)
+    return CONFIGURATION_ERROR
+  return (error as ProviderError | undefined)?.statusCode === 429
+    ? "Ask Linea is busy right now. Try again in a minute."
     : "The docs assistant is temporarily unavailable."
+}
+
+/** The error itself holds the question, and so can the provider's message, so only its codes are logged. */
+export function logDocsModelError(error: unknown) {
+  const { statusCode, responseHeaders, responseBody, type } = (error ??
+    {}) as ProviderError
+  const find = (name: string) =>
+    new RegExp(`"${name}"\\s*:\\s*"(\\w+)"`).exec(responseBody ?? "")?.[1]
+  const details = {
+    name: error instanceof Error ? error.name : typeof error,
+    status: statusCode,
+    code: find("code"),
+    type: type ?? find("type"),
+    retryAfter: responseHeaders?.["retry-after"],
+    tokensLeft: responseHeaders?.["x-ratelimit-remaining-tokens"],
+  }
+  console.error("Ask Linea: the model failed.", JSON.stringify(details))
 }

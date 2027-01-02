@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto"
+import { existsSync } from "node:fs"
 import { readdir, readFile } from "node:fs/promises"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Index } from "@upstash/vector"
 import { expandComponents, operationMarkdown } from "../lib/api-markdown"
+import { chunkDocument } from "../lib/docs-chunks"
 import { operations } from "../lib/openapi"
 
 type DocsVectorMetadata = {
@@ -16,8 +18,6 @@ const docsDirectory = resolve(
   "../content/docs"
 )
 const namespace = `linea-docs-${Date.now()}`
-const maxChunkLength = 1_400
-const chunkOverlap = 180
 
 async function findMdxFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true })
@@ -53,45 +53,22 @@ function getUrl(path: string) {
   return `/docs${slug ? `/${slug}` : ""}`
 }
 
+const codeBlock = /(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m
+
+/** Removes the MDX around the text. Code blocks stay as they are, with their own imports and tags. */
 function cleanMdx(content: string) {
   return content
     .replace(/^---\s*\n[\s\S]*?\n---\s*/, "")
-    .replace(/^import\s.+$/gm, "")
-    .replace(/^export\s.+$/gm, "")
-    .replace(/<\/?[A-Z][^>]*>/g, "")
+    .split(codeBlock)
+    .map((part) =>
+      codeBlock.test(part)
+        ? part
+        : part
+            .replace(/^(import|export)\s.+$/gm, "")
+            .replace(/<\/?[A-Z][^>]*>/g, "")
+    )
+    .join("")
     .trim()
-}
-
-function splitLongText(text: string) {
-  const chunks: string[] = []
-  let start = 0
-  while (start < text.length) {
-    chunks.push(text.slice(start, start + maxChunkLength))
-    start += maxChunkLength - chunkOverlap
-  }
-  return chunks
-}
-
-function chunkDocument(text: string) {
-  const chunks: string[] = []
-  let current = ""
-  for (const paragraph of text.split(/\n{2,}/).filter(Boolean)) {
-    if (paragraph.length > maxChunkLength) {
-      if (current) chunks.push(current)
-      chunks.push(...splitLongText(paragraph))
-      current = ""
-      continue
-    }
-    const candidate = current ? `${current}\n\n${paragraph}` : paragraph
-    if (candidate.length <= maxChunkLength) {
-      current = candidate
-      continue
-    }
-    chunks.push(current)
-    current = `${current.slice(-chunkOverlap)}\n\n${paragraph}`
-  }
-  if (current) chunks.push(current)
-  return chunks
 }
 
 function getChunkId(url: string, index: number) {
@@ -101,14 +78,20 @@ function getChunkId(url: string, index: number) {
     .slice(0, 32)
 }
 
+/** Reads `.env` in the folder the command runs in. Values already in the environment win. */
+function loadEnvFile() {
+  if (existsSync(".env")) process.loadEnvFile(".env")
+}
+
+function requireSettings(names: string[]) {
+  const missing = names.filter((name) => !process.env[name]?.trim())
+  if (missing.length > 0)
+    throw new Error(`Set ${missing.join(" and ")} in .env, then run it again.`)
+}
+
 async function main() {
-  if (
-    !process.env.UPSTASH_VECTOR_REST_URL ||
-    !process.env.UPSTASH_VECTOR_REST_TOKEN
-  )
-    throw new Error(
-      "Set UPSTASH_VECTOR_REST_URL and UPSTASH_VECTOR_REST_TOKEN before ingesting docs."
-    )
+  loadEnvFile()
+  requireSettings(["UPSTASH_VECTOR_REST_URL", "UPSTASH_VECTOR_REST_TOKEN"])
   const files = await findMdxFiles(docsDirectory)
   const pages = [
     ...(await Promise.all(
@@ -145,4 +128,9 @@ async function main() {
   )
 }
 
-await main()
+main().catch((error: unknown) => {
+  const { message, cause } = error as Error
+  const reason = cause instanceof Error ? ` (${cause.message})` : ""
+  console.error(`Could not index the docs. ${message}${reason}`)
+  process.exitCode = 1
+})

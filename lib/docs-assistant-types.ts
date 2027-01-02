@@ -1,16 +1,13 @@
 import type { UIMessage } from "ai"
 
-export type DocsSearchResult = {
+export type DocsSource = {
   title: string
   url: string
+}
+
+export type DocsSearchResult = DocsSource & {
   content: string
 }
 
-type DocsAssistantTools = {
-  searchDocs: {
-    input: { query: string }
-    output: DocsSearchResult[]
-  }
-}
-
-export type DocsAssistantMessage = UIMessage<unknown, never, DocsAssistantTools>
+/** The pages an answer is written from. Source 1 in the text is the first of them. */
+export type DocsAssistantMessage = UIMessage<unknown, { sources: DocsSource[] }>
