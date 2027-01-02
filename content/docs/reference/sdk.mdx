@@ -165,6 +165,8 @@ The client prefixes every path with `/v1`. It does not retry.
 
 `useConversation` loads a Conversation and its Messages once and adds the ones you send with `sendMessage`. The API has no event for a new Message, so a Message written elsewhere appears after `refresh()`.
 
+`@linealabs/sdk-react/ui` has the styled components `ApprovalCard`, `ApprovalQueue`, `ConversationView` and `RunStatus`. See them in the [examples](/docs/examples).
+
 `useDecision` returns `decide(approvalRequestId, input)`. `input.decision` is `approved` or `rejected`.
 
 ## Webhooks

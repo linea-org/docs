@@ -1,0 +1,97 @@
+---
+title: User sign-in and approvals
+description: Sign a user in, connect their GitHub account, and show their approvals, in plain TypeScript or React.
+icon: LogIn
+---
+
+Two small pages do the same job. `sdk-browser` uses plain TypeScript. `sdk-react` uses the React hooks. A signed-in user connects GitHub and answers the approvals that wait for them.
+
+- **For:** frontend developers.
+- **You need:** a Linea Environment, an identity provider that supports OpenID Connect, and the [example code](/docs/examples#get-the-code).
+- **Source:** [`examples/sdk-browser`](https://github.com/linea-org/linea/tree/main/examples/sdk-browser) and [`examples/sdk-react`](https://github.com/linea-org/linea/tree/main/examples/sdk-react)
+
+<HostedApiNotice covers="dashboard" />
+
+## Run it
+
+1. In the dashboard, open your Environment's **User identity** settings. Enter your identity provider's details, add `http://localhost:4100` to **Allowed browser origins** and **Allowed redirect origins**, and save.
+2. At your identity provider, register `http://localhost:4100/` as a redirect URI.
+3. Start the plain TypeScript page, open `http://localhost:4100` and choose **Sign in**.
+
+   ```sh
+   export LINEA_ENVIRONMENT_ID=...
+   pnpm --filter linea-sdk-browser-example start
+   ```
+
+4. To see the React page, stop the first one and start the second in the same terminal. It has no sign-in button. It uses the session you already have in this browser.
+
+   ```sh
+   pnpm --filter linea-sdk-react-example start
+   ```
+
+## Sign in
+
+From [`sdk-browser/src/main.ts`](https://github.com/linea-org/linea/blob/main/examples/sdk-browser/src/main.ts):
+
+```ts
+async function authorize(): Promise<void> {
+  const authorization = await client.session.startAuthorization({
+    redirectUri: location.href.split("?")[0],
+  })
+  location.assign(authorization.authorizationUrl)
+}
+```
+
+The user signs in with your identity provider, not with Linea. When they come back, the page calls `session.completeAuthorization`. See [Call the API](/docs/guides/call-the-api#end-user-session).
+
+## Connect an account
+
+```ts
+async function connectGithub(): Promise<void> {
+  const popup = window.open("about:blank", "_blank")
+  if (!popup) throw new Error("Allow popups to connect an account")
+  try {
+    const authorization = await client.connections.startAuthorization({
+      provider: "github",
+      returnUri: location.href.split("?")[0],
+    })
+    await client.connections.openAuthorization(authorization, popup)
+  } catch (error) {
+    popup.close()
+    throw error
+  }
+}
+```
+
+Open the popup first, straight from the click. Browsers block a popup that opens later.
+
+## Show approvals in React
+
+From [`sdk-react/src/main.tsx`](https://github.com/linea-org/linea/blob/main/examples/sdk-react/src/main.tsx):
+
+```tsx
+function Approvals() {
+  const approvals = useApprovalRequests()
+  const decision = useDecision()
+  const connection = approvals.connection
+  if (connection === "loading") return <p>Loading approvals</p>
+  if (approvals.error) return <p>Approvals are unavailable</p>
+  if (approvals.pending.length === 0) return <p>No pending approvals</p>
+  return approvals.pending.map((request) => (
+    <ApprovalRequestCard
+      key={request.id}
+      request={request}
+      connection={connection}
+      error={decision.error}
+      onApprove={(comment) =>
+        decision.decide(request.id, { decision: "approved", comment })
+      }
+      onReject={(comment) =>
+        decision.decide(request.id, { decision: "rejected", comment })
+      }
+    />
+  ))
+}
+```
+
+`ApprovalRequestCard` is plain markup with no styles. For a finished look, use `ApprovalQueue` as in [Store approvals](/docs/examples/store-approvals).

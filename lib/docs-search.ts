@@ -1,5 +1,5 @@
 import type { DocsSearchResult } from "@/lib/docs-assistant-types"
-import { source } from "@/lib/source"
+import { getPageText, source } from "@/lib/source"
 import { Index } from "@upstash/vector"
 
 type DocsVectorMetadata = {
@@ -93,7 +93,7 @@ async function searchLocalDocs(query: string, currentPath: string | undefined) {
   const terms = getSearchTerms(query)
   const pages = await Promise.all(
     source.getPages().map(async (page) => {
-      const content = await page.data.getText("processed")
+      const content = await getPageText(page)
       const searchableTitle = page.data.title.toLowerCase()
       const searchableContent = content.toLowerCase()
       const relevance =

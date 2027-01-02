@@ -1,0 +1,46 @@
+---
+title: Store approvals
+description: A page of approval requests in React, and five ways to make it look like your app.
+icon: ClipboardCheck
+---
+
+Harbour Goods is a made-up shop. Its staff open one page to answer what an agent wants to do: refund a customer, order stock, change a price or send an email.
+
+- **For:** React developers adding an approval page to an app.
+- **You need:** the [example code](/docs/examples#get-the-code). No account or key.
+- **Source:** [`examples/demo-store-approvals`](https://github.com/linea-org/linea/tree/main/examples/demo-store-approvals)
+
+## Run it
+
+```sh
+pnpm --filter linea-demo-store-approvals start
+```
+
+Open `http://localhost:4112`. To use another port, put `PORT=5000` before the command.
+
+## Try it
+
+1. Approve or reject the refund. It moves to **Answered**.
+2. Wait a few seconds. A new request arrives without a reload.
+3. In the bar at the top, choose **Expire one**, **Approve on timeout** or **Cancel one** to see a request end without an answer from you.
+4. Switch between **Default**, **Theme**, **Classes**, **Parts** and **Hooks**.
+
+## The code that matters
+
+`ApprovalQueue` lists the requests, keeps the list current and sends each answer. From [`src/approval-desk.tsx`](https://github.com/linea-org/linea/blob/main/examples/demo-store-approvals/src/approval-desk.tsx):
+
+```tsx
+<ApprovalQueue onError={onError} approval={customizations[design]} />
+```
+
+`approval` is optional. Each tab changes the look in a different way:
+
+| Tab     | How                                                                                  |
+| ------- | ------------------------------------------------------------------------------------ |
+| Default | The SDK's own stylesheet, `@linealabs/sdk-react/styles.css`                          |
+| Theme   | Your values for the `--linea-*` CSS variables                                        |
+| Classes | Your class names, in `classNames`                                                    |
+| Parts   | Your component for one part, in `components`, and your words, in `labels`            |
+| Hooks   | All your own markup, with `useApprovalRequests`, `useDecision` and `useApprovalCard` |
+
+Start with **Theme**. Go further down the table only when you need more control. The [React SDK README](https://github.com/linea-org/linea/blob/main/packages/sdk-react/README.md#designed-components) describes each way.

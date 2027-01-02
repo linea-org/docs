@@ -11,6 +11,9 @@ export const gitConfig = {
   branch: "main",
 }
 
+export const websiteUrl = "https://www.getlinea.app"
+export const docsRepoUrl = "https://github.com/linea-org/docs"
+
 const getContentUrl = createGetUrl(docsContentRoute)
 const getImageUrl = createGetUrl(docsImageRoute)
 

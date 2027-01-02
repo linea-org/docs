@@ -1,27 +1,9 @@
 "use client"
 
-import { LineaMark } from "@/components/linea-mark"
-import Link from "next/link"
-import type { ComponentProps } from "react"
+import { SectionMenu } from "@/components/section-menu"
 
-export function DocsSidebarBanner({
-  children,
-  className,
-  ...props
-}: ComponentProps<"div">) {
+export function DocsSidebarBanner() {
   return (
-    <div
-      {...props}
-      className={`flex items-center gap-2 p-4 pb-2 md:hidden ${className ?? ""}`}
-    >
-      <Link
-        href="/"
-        className="flex min-w-0 flex-1 items-center gap-2 font-semibold"
-      >
-        <LineaMark />
-        Linea Docs
-      </Link>
-      {children}
-    </div>
+    <SectionMenu className="grid grid-cols-2 gap-1 px-4 pt-4 max-md:hidden lg:hidden" />
   )
 }

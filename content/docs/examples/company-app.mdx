@@ -1,0 +1,72 @@
+---
+title: Company app
+description: A server and web page where your customers use your Agent and review what it writes.
+icon: Building
+---
+
+A visitor types a GitHub repository. Your Agent suggests two follow-up issues for it. Nothing is written until a reviewer approves each one.
+
+- **For:** teams adding an Agent to their own product.
+- **You need:** a Linea Environment, a GitHub App, an identity provider, and the [example code](/docs/examples#get-the-code).
+- **Source:** [`examples/company-app`](https://github.com/linea-org/linea/tree/main/examples/company-app)
+
+<HostedApiNotice covers="dashboard" />
+
+<Callout type="warn" title="A demo, not a starting point for production">
+  One shared access code stands in for real sign-in, and sessions are kept in
+  memory. Replace both before you put an app like this online.
+</Callout>
+
+## Set it up
+
+In the Linea dashboard, as a workspace admin:
+
+1. Publish an Agent whose input is `{ "repository": string }`, and deploy it to a Development Environment. Give it the GitHub tools for listing and creating issues.
+2. In the Environment, open **Backend keys** and create a key with `subjects:provision`, `executions:start` and `executions:read`.
+3. Open **Connections**. Allow a test repository and connect a GitHub App that is installed on it. Give the customer the **Requester** role and a different person the **Reviewer** role. Both roles need a subject ID, which `subjects.provision` returns for each person.
+4. Open **User identity**. Enter your identity provider's details, and add `http://localhost:4000` to **Allowed browser origins** and **Allowed redirect origins**.
+
+At your identity provider, register `http://localhost:4000/` as a redirect URI.
+
+## Run it
+
+```sh
+export LINEA_API_URL=https://api.getlinea.app
+export LINEA_DASHBOARD_URL=https://platform.getlinea.app
+export LINEA_ENVIRONMENT_ID=...
+export LINEA_ENVIRONMENT_KEY=lin_env_...
+export LINEA_AGENT_ID=...
+export LINEA_WORKSPACE_SLUG=...
+export DEMO_END_USER_SUBJECT=demo-user
+export ALLOWED_REPOSITORIES=acme/demo
+export DEMO_ACCESS_CODE="$(node -e 'console.log(crypto.randomBytes(18).toString("base64url"))')"
+echo "$DEMO_ACCESS_CODE"
+pnpm --filter linea-company-app-example start
+```
+
+Open `http://localhost:4000` and enter the access code. If a value is missing, the command stops and lists it.
+
+`DEMO_END_USER_SUBJECT` is the customer's id at your identity provider. `ALLOWED_REPOSITORIES` is the list of repositories visitors may name, separated by commas.
+
+## The code that matters
+
+The page never sees the Environment key. It asks your server, and the server starts the Agent. From [`src/server.ts`](https://github.com/linea-org/linea/blob/main/examples/company-app/src/server.ts):
+
+```ts
+const repository = allowedRepository(repositories, await readBody(request))
+const subject = await client.subjects.provision({
+  issuerSubject,
+  metadata: {},
+})
+const execution = await client.executions.start({
+  agentId,
+  externalSubjectId: subject.id,
+  input: { repository },
+})
+```
+
+- `allowedRepository` checks the visitor's input against your list. The Agent uses your GitHub Connection, so your server decides what it may touch.
+- `subjects.provision` gives you Linea's id for this customer. Calling it again for the same customer returns the same id.
+- `executions.start` returns at once. The page asks your server for progress while the Agent works.
+
+[`src/present-task.ts`](https://github.com/linea-org/linea/blob/main/examples/company-app/src/present-task.ts) turns each status into words for the customer. `paused`, for example, becomes "Waiting for a review".

@@ -3,6 +3,8 @@ import { readdir, readFile } from "node:fs/promises"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Index } from "@upstash/vector"
+import { expandComponents, operationMarkdown } from "../lib/api-markdown"
+import { operations } from "../lib/openapi"
 
 type DocsVectorMetadata = {
   title: string
@@ -108,20 +110,30 @@ async function main() {
       "Set UPSTASH_VECTOR_REST_URL and UPSTASH_VECTOR_REST_TOKEN before ingesting docs."
     )
   const files = await findMdxFiles(docsDirectory)
-  const vectors = (
-    await Promise.all(
+  const pages = [
+    ...(await Promise.all(
       files.map(async (path) => {
         const source = await readFile(path, "utf8")
-        const title = getTitle(source, path)
-        const url = getUrl(path)
-        return chunkDocument(cleanMdx(source)).map((content, index) => ({
-          id: getChunkId(url, index),
-          data: `# ${title}\n\n${content}`,
-          metadata: { title, url },
-        }))
+        return {
+          title: getTitle(source, path),
+          url: getUrl(path),
+          text: cleanMdx(expandComponents(source)),
+        }
       })
-    )
-  ).flat()
+    )),
+    ...operations.map((operation) => ({
+      title: operation.id,
+      url: operation.url,
+      text: operationMarkdown(operation),
+    })),
+  ]
+  const vectors = pages.flatMap(({ title, url, text }) =>
+    chunkDocument(text).map((content, index) => ({
+      id: getChunkId(url, index),
+      data: `# ${title}\n\n${content}`,
+      metadata: { title, url },
+    }))
+  )
   if (vectors.length === 0)
     throw new Error("No documentation chunks were generated.")
   const docsIndex = new Index<DocsVectorMetadata>().namespace(namespace)
@@ -129,7 +141,7 @@ async function main() {
     await docsIndex.upsert(vectors.slice(start, start + 100))
   }
   process.stdout.write(
-    `Indexed ${vectors.length} chunks from ${files.length} docs pages.\nSet DOCS_VECTOR_NAMESPACE=${namespace} and deploy to activate this index.\n`
+    `Indexed ${vectors.length} chunks from ${pages.length} docs pages.\nSet DOCS_VECTOR_NAMESPACE=${namespace} and deploy to activate this index.\n`
   )
 }
 

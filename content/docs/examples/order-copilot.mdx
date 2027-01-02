@@ -1,0 +1,59 @@
+---
+title: Order copilot
+description: A CopilotKit chat that shows order cards and asks before a refund.
+icon: ShoppingBag
+---
+
+A made-up support desk uses a [CopilotKit](https://docs.copilotkit.ai) chat to look up orders. The chat shows each order as a card. A refund waits for an approval in the same chat.
+
+- **For:** teams that already use CopilotKit.
+- **You need:** the [example code](/docs/examples#get-the-code). No account or key.
+- **Source:** [`examples/demo-order-copilot`](https://github.com/linea-org/linea/tree/main/examples/demo-order-copilot)
+
+## Run it
+
+```sh
+pnpm --filter linea-demo-order-copilot start
+```
+
+Open `http://localhost:4113`. To use another port, put `PORT=5000` before the command.
+
+## Try it
+
+1. Choose **Maya's order**. The order appears as a card.
+2. Ask for the refund on the card, then choose **Approve** or **Reject**. The list of orders shows how the refund went.
+3. Choose **An order we do not have** to see a lookup that fails.
+
+The chat gives fixed answers. It calls no model.
+
+## The code that matters
+
+Two exports from `@linealabs/sdk-react/copilotkit` do the work. `useRenderToolResult` draws the result of one of your agent's own tools. From [`src`](https://github.com/linea-org/linea/tree/main/examples/demo-order-copilot/src):
+
+```tsx
+useRenderToolResult({
+  name: "show_order",
+  result: orderSchema,
+  render: ({ status, result }) => {
+    if (status === "loading") return <OrderLoading />
+    if (status === "failed") {
+      return <div className="order order-failed">No order to show</div>
+    }
+    return (
+      <OrderCard
+        order={result}
+        isRefunding={isRefunding(result.number)}
+        onRefund={(pounds) => askRefund(result, pounds)}
+      />
+    )
+  },
+})
+```
+
+`result` is checked against `orderSchema` first, so your card never gets data of the wrong shape. `CopilotKitApprovalCard` shows the approval when the chat asks for one:
+
+```tsx
+<CopilotKitApprovalCard onError={onError} />
+```
+
+Mount it once, inside both `CopilotKit` and `LineaUserProvider`. [Approvals in CopilotKit](/docs/examples/copilotkit-approvals) shows that setup against a real Environment.

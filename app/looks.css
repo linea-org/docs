@@ -1,0 +1,61 @@
+/* The colours and corners of the docs: paper around the page, a light sheet to read on, and rust on what matters. */
+html {
+  --shell: #f9f3e9;
+  --surface: #fffefb;
+  --raised: #ffffff;
+  --text: #1d1612;
+  --text-2: #5c4f45;
+  --line: #e9dfd1;
+  --line-2: #d5c6b3;
+  --hover: #f8f1e7;
+  --press: #efe4d5;
+  --shell-hover: #f1e7d8;
+  --main: #b8481d;
+  --accent: #a63f16;
+  --tint: #f8e6da;
+  --good: #26734a;
+  --solid: #1d1612;
+  --solid-hover: #3d3028;
+  --on-solid: #fffdfa;
+  --inline: #f6efe4;
+  --card: #fffdf8;
+  --card-hover: #f4e9da;
+  --active: #f4dfd1;
+  --on-active: #8a3411;
+  --code: #1d1612;
+  --code-bar: #2a211b;
+  --code-line: #40332a;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --title: var(--font-newsreader), ui-serif, Georgia, serif;
+  --title-weight: 400;
+  --title-size: clamp(2.25rem, 7vw, 3rem);
+}
+
+html.dark {
+  --shell: #15100d;
+  --surface: #1e1814;
+  --raised: #29201a;
+  --text: #f8f0e5;
+  --text-2: #c2b3a3;
+  --line: #3a2e26;
+  --line-2: #57463a;
+  --hover: #2b211b;
+  --press: #382b23;
+  --shell-hover: #241a15;
+  --main: #f0804d;
+  --accent: #ff9c6e;
+  --tint: #3d2216;
+  --good: #85d29f;
+  --solid: #f8f0e5;
+  --solid-hover: #dccdbb;
+  --on-solid: #1d1612;
+  --inline: #30251e;
+  --card: #211a15;
+  --card-hover: #2d231c;
+  --active: #3c261b;
+  --on-active: #ffb28c;
+  --code: #0e0a08;
+  --code-bar: #17110d;
+  --code-line: #3a2e26;
+}

@@ -1,70 +1,113 @@
+import { DocsArticle } from "@/components/docs-article"
 import { getMDXComponents } from "@/components/mdx"
-import { TocPlate } from "@/components/toc-plate"
-import { source } from "@/lib/source"
-import { getPageImageUrl, getPageMarkdownUrl, gitConfig } from "@/lib/shared"
-import { createRelativeLink } from "fumadocs-ui/mdx"
+import { OperationExamples, OperationPage } from "@/components/operation-page"
 import {
-  DocsBody,
-  DocsDescription,
-  DocsPage,
-  DocsTitle,
-  MarkdownCopyButton,
-  ViewOptionsPopover,
-} from "fumadocs-ui/layouts/notebook/page"
+  type Operation,
+  apiUrl,
+  openapiPath,
+  openapiSourceUrl,
+  operations,
+} from "@/lib/openapi"
+import { lastUpdated } from "@/lib/page-history"
+import {
+  docsRepoUrl,
+  getPageImageUrl,
+  getPageMarkdownUrl,
+  gitConfig,
+} from "@/lib/shared"
+import { findSectionNeighbours } from "@/lib/section-tree"
+import { source } from "@/lib/source"
+import { createRelativeLink } from "fumadocs-ui/mdx"
+import { ArrowLeft } from "lucide-react"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
+import { Fragment } from "react"
 
 type DocsPageProps = {
   params: Promise<{ slug?: string[] }>
+}
+
+function operationNeighbours(operation: Operation) {
+  const index = operations.indexOf(operation)
+  const link = (neighbour: Operation | undefined) =>
+    neighbour && { name: neighbour.id, url: neighbour.url }
+  return {
+    previous: link(operations[index - 1]),
+    next: link(operations[index + 1]),
+  }
 }
 
 export default async function Page(props: DocsPageProps) {
   const params = await props.params
   const page = source.getPage(params.slug)
   if (!page) notFound()
-  const MDX = page.data.body
   const markdownUrl = getPageMarkdownUrl(page).url
+
+  if (page.type === "operations") {
+    const { title, description, operation } = page.data
+    return (
+      <>
+        <DocsArticle
+          title={title}
+          // A long name may break before a capital.
+          heading={title.split(/(?=[A-Z])/).map((part) => (
+            <Fragment key={part}>
+              <wbr />
+              {part}
+            </Fragment>
+          ))}
+          parent={
+            <Link href={apiUrl} className="btn btn-quiet -ms-3 mb-2">
+              <ArrowLeft aria-hidden="true" />
+              Linea API
+            </Link>
+          }
+          description={description}
+          toc={[]}
+          full
+          markdownUrl={markdownUrl}
+          sourceUrl={openapiSourceUrl}
+          foot={{
+            url: page.url,
+            generatedFrom: openapiSourceUrl,
+            updated: lastUpdated(openapiPath),
+            ...operationNeighbours(operation),
+          }}
+        >
+          <OperationPage operation={operation} />
+        </DocsArticle>
+        <aside aria-label="Example" className="operation-aside">
+          <OperationExamples operation={operation} />
+        </aside>
+      </>
+    )
+  }
+
+  const MDX = page.data.body
+  const file = `content/docs/${page.path}`
   return (
-    <DocsPage
+    <DocsArticle
+      title={page.data.title}
+      description={page.data.description}
       toc={page.data.toc}
       full={page.data.full}
-      className="*:mx-auto *:w-full md:pt-6 xl:pt-8"
-      breadcrumb={{ enabled: false }}
-      tableOfContent={{
-        single: false,
-        style: "clerk",
-        footer: <TocPlate />,
-        container: { className: "linea-toc pt-6" },
-      }}
-      tableOfContentPopover={{
-        style: "clerk",
+      wide={page.data.full}
+      markdownUrl={markdownUrl}
+      sourceUrl={`${docsRepoUrl}/blob/${gitConfig.branch}/${file}`}
+      foot={{
+        url: page.url,
+        edit: file,
+        updated: lastUpdated(file),
+        ...findSectionNeighbours(page.url),
       }}
     >
-      <header className="border-b border-fd-border pb-6">
-        <div className="grid grid-cols-1 items-start gap-x-3 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto]">
-          <DocsTitle className="font-display tracking-tight md:col-start-1 md:row-start-1">
-            {page.data.title}
-          </DocsTitle>
-          <div className="flex items-center gap-1.5 max-md:order-last md:col-start-2 md:row-start-1">
-            <MarkdownCopyButton markdownUrl={markdownUrl} />
-            <ViewOptionsPopover
-              markdownUrl={markdownUrl}
-              githubUrl={`https://github.com/${gitConfig.user}/docs/blob/${gitConfig.branch}/content/docs/${page.path}`}
-            />
-          </div>
-          <DocsDescription className="mt-0 mb-0 md:col-span-2">
-            {page.data.description}
-          </DocsDescription>
-        </div>
-      </header>
-      <DocsBody>
-        <MDX
-          components={getMDXComponents({
-            a: createRelativeLink(source, page),
-          })}
-        />
-      </DocsBody>
-    </DocsPage>
+      <MDX
+        components={getMDXComponents({
+          a: createRelativeLink(source, page),
+        })}
+      />
+    </DocsArticle>
   )
 }
 
@@ -79,7 +122,9 @@ export async function generateMetadata(
   const page = source.getPage(params.slug)
   if (!page) notFound()
   return {
-    title: page.data.metaTitle ?? page.data.title,
+    title:
+      (page.type === "docs" ? page.data.metaTitle : undefined) ??
+      page.data.title,
     description: page.data.description,
     alternates: { canonical: page.url },
     openGraph: {
