@@ -1,4 +1,10 @@
 import type { DocsSearchResult } from "@/lib/docs-assistant-types"
+import {
+  type DocsQuery,
+  MAX_CHUNKS,
+  groupByPage,
+  rankDocs,
+} from "@/lib/docs-ranking"
 import { getPageText, source } from "@/lib/source"
 import { Index } from "@upstash/vector"
 
@@ -7,23 +13,7 @@ type DocsVectorMetadata = {
   url: string
 }
 
-const MAX_RESULTS = 4
-const MAX_SOURCE_LENGTH = 5_000
 const vectorNamespace = process.env.DOCS_VECTOR_NAMESPACE ?? "linea-docs"
-const ignoredTerms = new Set([
-  "about",
-  "from",
-  "have",
-  "page",
-  "show",
-  "that",
-  "this",
-  "what",
-  "when",
-  "where",
-  "which",
-  "with",
-])
 
 function hasVectorCredentials() {
   const hasUrl = Boolean(process.env.UPSTASH_VECTOR_REST_URL)
@@ -36,100 +26,68 @@ function hasVectorCredentials() {
 }
 
 async function searchVectorDocs(
-  query: string,
+  { question, previous }: DocsQuery,
   currentPath: string | undefined,
   signal: AbortSignal
 ) {
   const index = new Index<DocsVectorMetadata>({ signal, retry: { retries: 0 } })
   const matches = await index.namespace(vectorNamespace).query({
-    data: query,
-    topK: 8,
+    data: previous ? `${previous}\n${question}` : question,
+    topK: MAX_CHUNKS * 2,
     includeData: true,
     includeMetadata: true,
   })
-  const rankedMatches = matches
-    .filter(
-      (match) =>
-        match.data &&
-        match.metadata?.title &&
-        match.metadata.url.startsWith("/docs")
+  return matches
+    .flatMap(({ data, metadata, score }) =>
+      data && metadata?.title && metadata.url.startsWith("/docs")
+        ? {
+            title: metadata.title,
+            url: metadata.url,
+            content: data,
+            relevance: score + (metadata.url === currentPath ? 0.05 : 0),
+          }
+        : []
     )
-    .sort(
-      (left, right) =>
-        right.score +
-        (right.metadata?.url === currentPath ? 0.05 : 0) -
-        (left.score + (left.metadata?.url === currentPath ? 0.05 : 0))
-    )
-  const results: DocsSearchResult[] = []
-  for (const match of rankedMatches) {
-    const title = match.metadata?.title
-    const url = match.metadata?.url
-    if (!title || !url || !match.data) continue
-    const existing = results.find((result) => result.url === url)
-    if (existing) {
-      existing.content = `${existing.content}\n\n${match.data}`.slice(
-        0,
-        MAX_SOURCE_LENGTH
-      )
-      continue
-    }
-    results.push({
-      title: title.slice(0, 200),
-      url: url.slice(0, 512),
-      content: match.data.slice(0, MAX_SOURCE_LENGTH),
-    })
-    if (results.length === MAX_RESULTS) break
-  }
-  return results
-}
-
-function getSearchTerms(query: string) {
-  return [...new Set(query.toLowerCase().match(/[a-z0-9-]{3,}/g) ?? [])].filter(
-    (term) => !ignoredTerms.has(term)
-  )
-}
-
-async function searchLocalDocs(query: string, currentPath: string | undefined) {
-  const terms = getSearchTerms(query)
-  const pages = await Promise.all(
-    source.getPages().map(async (page) => {
-      const content = await getPageText(page)
-      const searchableTitle = page.data.title.toLowerCase()
-      const searchableContent = content.toLowerCase()
-      const relevance =
-        (page.url === currentPath ? 20 : 0) +
-        terms.reduce(
-          (score, term) =>
-            score +
-            (searchableTitle.includes(term) ? 5 : 0) +
-            (searchableContent.includes(term) ? 1 : 0),
-          0
-        )
-      return { title: page.data.title, url: page.url, content, relevance }
-    })
-  )
-  return pages
-    .filter((page) => page.relevance > 0)
     .sort((left, right) => right.relevance - left.relevance)
-    .slice(0, MAX_RESULTS)
-    .map(({ title, url, content }) => ({
-      title: title.slice(0, 200),
-      url: url.slice(0, 512),
-      content: content.slice(0, MAX_SOURCE_LENGTH),
-    }))
 }
 
+async function searchLocalDocs(
+  query: DocsQuery,
+  currentPath: string | undefined
+) {
+  const pages = await Promise.all(
+    source.getPages().map(async (page) => ({
+      title: page.data.title,
+      description: page.data.description,
+      url: page.url,
+      content: await getPageText(page),
+    }))
+  )
+  return rankDocs(pages, query, currentPath)
+}
+
+/** Searches the vector index, or the pages themselves when it is not set up, empty or unreachable. */
 export async function searchDocs(
-  query: string,
+  query: DocsQuery,
   currentPath: string | undefined,
   signal: AbortSignal
 ): Promise<DocsSearchResult[]> {
   signal.throwIfAborted()
-  return hasVectorCredentials()
-    ? searchVectorDocs(
+  if (hasVectorCredentials()) {
+    try {
+      const matches = await searchVectorDocs(
         query,
         currentPath,
         AbortSignal.any([signal, AbortSignal.timeout(5_000)])
       )
-    : searchLocalDocs(query, currentPath)
+      if (matches.length > 0) return groupByPage(matches)
+      console.warn(`Ask Linea: the index ${vectorNamespace} has no matches.`)
+    } catch (error) {
+      signal.throwIfAborted()
+      console.error(
+        `Ask Linea: the vector search failed. ${(error as Error).message}`
+      )
+    }
+  }
+  return groupByPage(await searchLocalDocs(query, currentPath))
 }

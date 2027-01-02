@@ -5,6 +5,7 @@ import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Index } from "@upstash/vector"
 import { expandComponents, operationMarkdown } from "../lib/api-markdown"
+import { chunkDocument } from "../lib/docs-chunks"
 import { operations } from "../lib/openapi"
 
 type DocsVectorMetadata = {
@@ -17,8 +18,6 @@ const docsDirectory = resolve(
   "../content/docs"
 )
 const namespace = `linea-docs-${Date.now()}`
-const maxChunkLength = 1_400
-const chunkOverlap = 180
 
 async function findMdxFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true })
@@ -70,38 +69,6 @@ function cleanMdx(content: string) {
     )
     .join("")
     .trim()
-}
-
-function splitLongText(text: string) {
-  const chunks: string[] = []
-  let start = 0
-  while (start < text.length) {
-    chunks.push(text.slice(start, start + maxChunkLength))
-    start += maxChunkLength - chunkOverlap
-  }
-  return chunks
-}
-
-function chunkDocument(text: string) {
-  const chunks: string[] = []
-  let current = ""
-  for (const paragraph of text.split(/\n{2,}/).filter(Boolean)) {
-    if (paragraph.length > maxChunkLength) {
-      if (current) chunks.push(current)
-      chunks.push(...splitLongText(paragraph))
-      current = ""
-      continue
-    }
-    const candidate = current ? `${current}\n\n${paragraph}` : paragraph
-    if (candidate.length <= maxChunkLength) {
-      current = candidate
-      continue
-    }
-    chunks.push(current)
-    current = `${current.slice(-chunkOverlap)}\n\n${paragraph}`
-  }
-  if (current) chunks.push(current)
-  return chunks
 }
 
 function getChunkId(url: string, index: number) {

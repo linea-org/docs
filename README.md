@@ -58,8 +58,12 @@ not from `.env`.
   `gpt-5-mini`, `claude-haiku-4-5-20251001`, `openai/gpt-oss-20b`, `grok-4.5`.
   To add a model, add it to `lib/ai-registry.ts`.
 
-- **Search:** the index below. Without it the assistant searches the pages by
-  word.
+- **Search:** the index below. Without it, or when it is empty or unreachable,
+  the assistant searches the pages by word.
+
+Each question makes one search and one model call. When the model fails, the
+log has a line that starts with `Ask Linea:` with the provider's status and
+code.
 
 ## Search index
 

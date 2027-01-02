@@ -1,12 +1,14 @@
 "use client"
 
+import { DocsAnswer } from "@/components/docs-answer"
 import {
+  docsAssistantUnavailable,
   fetchDocsAssistant,
   getDocsAssistantErrorText,
 } from "@/lib/docs-assistant-error"
 import type {
   DocsAssistantMessage,
-  DocsSearchResult,
+  DocsSource,
 } from "@/lib/docs-assistant-types"
 import { useChat } from "@ai-sdk/react"
 import { Dialog } from "@base-ui/react/dialog"
@@ -57,18 +59,12 @@ function getMessageText(message: DocsAssistantMessage) {
 }
 
 function getMessageSources(message: DocsAssistantMessage) {
-  const sources = message.parts.flatMap((part) =>
-    part.type === "tool-searchDocs" && part.state === "output-available"
-      ? part.output
-      : []
-  )
-  return sources.filter(
-    (source, index) =>
-      sources.findIndex((candidate) => candidate.url === source.url) === index
+  return message.parts.flatMap((part) =>
+    part.type === "data-sources" ? part.data : []
   )
 }
 
-function SourceLinks({ sources }: { sources: DocsSearchResult[] }) {
+function SourceLinks({ sources }: { sources: DocsSource[] }) {
   if (sources.length === 0) return null
   return (
     <div className="mt-3 flex flex-col gap-1.5">
@@ -110,6 +106,14 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
     clearError,
   } = useChat<DocsAssistantMessage>({ transport })
   const isLoading = status === "submitted" || status === "streaming"
+  const lastMessage = messages.at(-1)
+  const isUnanswered =
+    status === "ready" &&
+    lastMessage?.role === "assistant" &&
+    !getMessageText(lastMessage)
+  const problem = error
+    ? getDocsAssistantErrorText(error)
+    : isUnanswered && docsAssistantUnavailable
   useEffect(() => {
     setPageTitle(document.title.split(" | ")[0] || "Linea documentation")
   }, [pathname])
@@ -124,7 +128,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
     if (!text || isLoading) return
     setDraft("")
     // A new question replaces the one that failed, so questions and answers keep alternating.
-    const start = error ? requestStartRef.current : messages.length
+    const start = problem ? requestStartRef.current : messages.length
     setMessages((current) => current.slice(0, start))
     clearError()
     requestStartRef.current = start
@@ -172,7 +176,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
               </Dialog.Description>
             </div>
             <div className="flex items-center gap-1">
-              {(messages.length > 0 || error) && (
+              {(messages.length > 0 || problem) && (
                 <button
                   type="button"
                   onClick={resetChat}
@@ -194,7 +198,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
             aria-live="polite"
             className="flex-1 overflow-y-auto px-5 py-4 outline-none"
           >
-            {messages.length === 0 && !isLoading && !error && (
+            {messages.length === 0 && !isLoading && !problem && (
               <div>
                 <div className="flex flex-col gap-2">
                   {suggestions.map((suggestion) => (
@@ -213,6 +217,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
             <div className="flex flex-col gap-4">
               {messages.map((message) => {
                 const text = getMessageText(message)
+                const sources = getMessageSources(message)
                 if (message.role === "user")
                   return (
                     <p
@@ -222,14 +227,15 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
                       {text}
                     </p>
                   )
+                if (!text) return null
                 return (
-                  <div key={message.id} className="me-4">
-                    {text && (
-                      <p className="text-sm leading-7 whitespace-pre-wrap">
-                        {text}
-                      </p>
-                    )}
-                    <SourceLinks sources={getMessageSources(message)} />
+                  <div key={message.id}>
+                    <DocsAnswer
+                      text={text}
+                      sources={sources}
+                      isStreaming={isLoading && message === lastMessage}
+                    />
+                    <SourceLinks sources={sources} />
                   </div>
                 )
               })}
@@ -241,10 +247,10 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
                     : "Writing..."}
                 </div>
               )}
-              {error && (
+              {problem && (
                 <div className="flex flex-col items-start gap-3">
                   <p className="text-sm leading-6 text-fd-muted-foreground">
-                    {getDocsAssistantErrorText(error)}
+                    {problem}
                   </p>
                   <button
                     type="button"

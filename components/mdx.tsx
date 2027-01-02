@@ -8,6 +8,7 @@ import {
   OperationFilter,
   OperationGroup,
 } from "@/components/operation-filter"
+import { ScrollingTable } from "@/components/scrolling-table"
 import {
   type CredentialGroup,
   credentialNames,
@@ -17,7 +18,7 @@ import { Step, Steps } from "fumadocs-ui/components/steps"
 import { Tab, Tabs } from "fumadocs-ui/components/tabs"
 import defaultMdxComponents from "fumadocs-ui/mdx"
 import type { MDXComponents } from "mdx/types"
-import type { ComponentProps, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 const entries: OperationEntry[] = operations.map(
   ({ id, url, method, path, credential, scopes, group }) => ({
@@ -54,26 +55,12 @@ const apiComponents = {
   ),
 }
 
-/** A table wider than the page scrolls inside its own frame, with the keyboard too. */
-function Table(props: ComponentProps<"table">) {
-  return (
-    <div
-      role="group"
-      aria-label="Table"
-      tabIndex={0}
-      className="my-6 prose-no-margin overflow-auto"
-    >
-      <table {...props} />
-    </div>
-  )
-}
-
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     ...apiComponents,
     pre: CodeFrame,
-    table: Table,
+    table: ScrollingTable,
     Callout,
     DocsLinks,
     Mermaid,

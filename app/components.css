@@ -1104,3 +1104,60 @@
 .pager > a:active {
   background: var(--press);
 }
+
+/* ---------- Ask Linea answers ---------- */
+
+/* The styles of a page, closer together for the narrow panel. */
+.answer.prose {
+  max-width: none;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.answer.prose :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.25rem 0.5rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+}
+
+.answer.prose :is(p, ul, ol, blockquote, .code, [role="group"]) {
+  margin-block: 0.75rem;
+}
+
+.answer.prose li {
+  margin-block: 0.25rem;
+}
+
+.answer.prose .code-scroll {
+  margin-block: 0;
+}
+
+.answer.prose :is(table, pre) {
+  font-size: 0.8125rem;
+}
+
+.answer.prose > :first-child {
+  margin-top: 0;
+}
+
+.answer.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* The number of a source, small so it does not interrupt the sentence. */
+.answer.prose a.citation {
+  margin-inline-start: 0.1875rem;
+  padding: 0 0.3125rem;
+  border-radius: 4px;
+  background: var(--inline);
+  color: var(--text-2);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.answer.prose a.citation:hover {
+  background: var(--press);
+  color: var(--text);
+}

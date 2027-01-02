@@ -1,4 +1,5 @@
-const unavailable = "The docs assistant is temporarily unavailable."
+export const docsAssistantUnavailable =
+  "The docs assistant is temporarily unavailable."
 const unreachable =
   "The docs assistant could not be reached. Check your connection."
 
@@ -9,11 +10,13 @@ export const fetchDocsAssistant: typeof fetch = async (input, init) => {
   const body = (await response.json().catch(() => null)) as {
     error?: unknown
   } | null
-  throw new Error(typeof body?.error === "string" ? body.error : unavailable)
+  throw new Error(
+    typeof body?.error === "string" ? body.error : docsAssistantUnavailable
+  )
 }
 
 /** Browsers report a lost connection as a TypeError, each with its own wording. */
 export function getDocsAssistantErrorText(error: Error) {
   if (error instanceof TypeError) return unreachable
-  return error.message || unavailable
+  return error.message || docsAssistantUnavailable
 }
