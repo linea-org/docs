@@ -7,11 +7,7 @@ icon: Rocket
 
 The [hello-agent example](https://github.com/linea-org/linea/tree/main/examples/hello-agent) is a one-file server-side script. It starts a deployed Agent, waits for it to finish, and prints its output. You don't need a web app, a GitHub Connection, or an End-User sign-in.
 
-<Callout type="info" title="Access is by waitlist">
-  Only people from the waitlist can sign in to the Linea dashboard today, and
-  the hosted `/v1` API isn't open yet. [Join the
-  waitlist](https://platform.getlinea.app) if you don't have access.
-</Callout>
+<HostedApiNotice covers="dashboard" />
 
 The example builds the SDK from source and doesn't need the npm release.
 
@@ -28,7 +24,7 @@ A Development Environment needs no identity trust settings and no identity provi
 
 Use the Node.js version in the repository's `.nvmrc` and the pnpm version in `package.json`.
 
-```sh
+```sh title="Terminal"
 git clone https://github.com/linea-org/linea.git
 cd linea
 pnpm install --frozen-lockfile

@@ -18,6 +18,12 @@ export function Mermaid({ chart }: { chart: string }) {
           securityLevel: "strict",
           fontFamily: "inherit",
           theme: resolvedTheme === "dark" ? "dark" : "neutral",
+          // The name on a line stands on the page's own colour, so it stays readable.
+          themeVariables: {
+            edgeLabelBackground: getComputedStyle(
+              document.documentElement
+            ).getPropertyValue("--surface"),
+          },
         })
         const { svg, bindFunctions } = await mermaid.render(
           id,

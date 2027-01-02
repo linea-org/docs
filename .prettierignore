@@ -4,3 +4,4 @@ node_modules/
 next-env.d.ts
 coverage/
 pnpm-lock.yaml
+openapi/openapi.json

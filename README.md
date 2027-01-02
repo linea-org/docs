@@ -52,6 +52,12 @@ pnpm ingest
 The command writes to a fresh namespace and prints the
 `DOCS_VECTOR_NAMESPACE` value to deploy.
 
+## API reference
+
+The API pages are built from `openapi/openapi.json`, a copy of
+`docs/openapi.json` in `linea-org/linea`. To update it, replace the file and set
+`openapiCommit` in `lib/openapi.ts` to the commit it came from.
+
 ## License
 
 [Apache License 2.0](LICENSE).

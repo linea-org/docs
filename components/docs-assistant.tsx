@@ -7,7 +7,6 @@ import type {
 import { useChat } from "@ai-sdk/react"
 import { Dialog } from "@base-ui/react/dialog"
 import { DefaultChatTransport, isTextUIPart } from "ai"
-import { useNotebookLayout } from "fumadocs-ui/layouts/notebook"
 import {
   ArrowUp,
   LoaderCircle,
@@ -82,8 +81,6 @@ function SourceLinks({ sources }: { sources: DocsSearchResult[] }) {
 }
 
 export function DocsMobileAskTrigger() {
-  const { open } = useNotebookLayout().slots.sidebar.useSidebar()
-  if (open) return null
   return (
     <div className="fixed right-4 bottom-2 z-30 md:hidden">
       <DocsAssistant trigger="floating" />
@@ -146,11 +143,10 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
   return (
     <Dialog.Root modal="trap-focus">
       <Dialog.Trigger
-        className={`flex cursor-pointer items-center justify-center rounded-md border border-fd-border bg-fd-card text-sm font-medium whitespace-nowrap transition-colors hover:bg-fd-accent focus-visible:ring-2 focus-visible:ring-fd-ring focus-visible:outline-none ${trigger === "header" ? "h-9 gap-2 px-3" : "size-10"}`}
-        data-docs-ask-fab={trigger === "floating" ? "" : undefined}
+        className={`btn btn-line ${trigger === "header" ? "" : "btn-icon size-11! shadow-lg"}`}
       >
-        <MessageCircle className="size-4" />
-        {trigger === "header" && <span>Ask Linea</span>}
+        <MessageCircle aria-hidden="true" />
+        <span className={trigger === "header" ? "" : "sr-only"}>Ask Linea</span>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/20 backdrop-blur-xs transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
@@ -160,7 +156,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
         >
           <header className="flex h-12 items-center gap-3 border-b border-fd-border px-4">
             <div className="flex min-w-0 flex-1 items-baseline gap-2">
-              <Dialog.Title className="shrink-0 font-display text-sm font-semibold tracking-tight">
+              <Dialog.Title className="font-display shrink-0 text-sm font-semibold tracking-tight">
                 Ask Linea
               </Dialog.Title>
               <Dialog.Description className="truncate text-xs text-fd-muted-foreground">
@@ -191,11 +187,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
           >
             {messages.length === 0 && !isLoading && !error && (
               <div>
-                <p className="text-sm text-fd-muted-foreground">
-                  Ask a follow-up after the first answer. The thread stays on
-                  this page.
-                </p>
-                <div className="mt-4 flex flex-col gap-2">
+                <div className="flex flex-col gap-2">
                   {suggestions.map((suggestion) => (
                     <button
                       key={suggestion}
@@ -255,7 +247,7 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
             <label htmlFor={questionId} className="sr-only">
               Message
             </label>
-            <div className="flex items-end gap-1.5 rounded-md border border-fd-border bg-fd-background p-1.5 focus-within:ring-2 focus-within:ring-fd-ring">
+            <div className="input-frame flex items-end gap-1.5 rounded-md bg-fd-background p-1.5">
               <textarea
                 id={questionId}
                 value={draft}

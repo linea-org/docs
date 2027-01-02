@@ -29,7 +29,7 @@ export function DocsSearchDialog(props: SharedProps) {
     >
       <SearchDialogOverlay />
       <SearchDialogContent className="top-3 w-[calc(100%-1.5rem)] rounded-md md:top-[18vh]">
-        <SearchDialogHeader className="h-12 gap-2 px-3 py-0">
+        <SearchDialogHeader className="input-frame h-12 gap-2 px-3 py-0">
           <SearchDialogIcon />
           <SearchDialogInput className="text-sm" />
           <SearchDialogClose className="rounded-md" />
