@@ -1,0 +1,47 @@
+---
+title: Approvals in CopilotKit
+description: Show a Linea approval inside a CopilotKit chat you already have.
+icon: BotMessageSquare
+---
+
+This example adds Linea approvals to a CopilotKit chat. To keep it small, the chat has no model. You send it the id of an Approval Request and it asks you to approve or reject.
+
+- **For:** teams that already use CopilotKit.
+- **You need:** a Linea Environment with user sign-in, a pending Approval Request, and the [example code](/docs/examples#get-the-code).
+- **Source:** [`examples/sdk-react-copilotkit`](https://github.com/linea-org/linea/tree/main/examples/sdk-react-copilotkit)
+
+<Callout type="info" title="Access is by waitlist">
+  Only people from the waitlist can sign in to the Linea dashboard today, and
+  the hosted `/v1` API isn't open yet. [Join the
+  waitlist](https://platform.getlinea.app) if you don't have access.
+</Callout>
+
+To see approvals in a CopilotKit chat now, run the [order copilot](/docs/examples/order-copilot).
+
+## Run it
+
+1. Follow [User sign-in and approvals](/docs/examples/user-sign-in) up to the point where you are signed in. Then stop that example.
+2. Start this one in the same terminal and open the same address, `http://localhost:4100`.
+
+   ```sh
+   pnpm --filter linea-sdk-react-copilotkit-example start
+   ```
+
+3. Send the id of a pending Approval Request in the chat, then approve or reject it.
+
+## The code that matters
+
+From [`src/main.tsx`](https://github.com/linea-org/linea/blob/main/examples/sdk-react-copilotkit/src/main.tsx):
+
+```tsx
+<CopilotKit agents__unsafe_dev_only={agents} enableInspector={false}>
+  <LineaUserProvider client={client}>
+    <CopilotKitApprovalAction />
+    <ExistingCopilotApplication />
+  </LineaUserProvider>
+</CopilotKit>
+```
+
+`CopilotKitApprovalAction` waits for a tool call named `linea_approval_request` with an `approvalRequestId`. It loads that request from Linea, shows it, and sends the answer back to Linea.
+
+`agents__unsafe_dev_only` runs the example's small agent in the page. In your app, pass `runtimeUrl` with the address of your CopilotKit runtime instead, and have your agent make the tool call. Use `CopilotKitApprovalCard` in place of `CopilotKitApprovalAction` for the styled card.

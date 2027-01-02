@@ -1,0 +1,47 @@
+---
+title: Examples
+description: Example apps you can run, what each one shows, and what it needs.
+icon: FlaskConical
+---
+
+Every example is in the open [linea-org/linea](https://github.com/linea-org/linea/tree/main/examples) repository. Four of them run on your computer now, with no account and no key. The others need an Environment in Linea.
+
+## Get the code
+
+Use the Node.js version in the repository's `.nvmrc` and the pnpm version in `package.json`.
+
+```sh
+git clone https://github.com/linea-org/linea.git
+cd linea
+pnpm install --frozen-lockfile
+```
+
+The SDK packages aren't on npm yet. Each example builds them from this repository when it starts, so start one example at a time.
+
+## Run now, without an account
+
+The three demo apps use the real SDK. Their data is made up and comes from a small helper in the repository, `demo-kit`, that answers in place of the API. They call no model.
+
+| Example                                           | Shows                                              | For                                      |
+| ------------------------------------------------- | -------------------------------------------------- | ---------------------------------------- |
+| [Travel chat](/docs/examples/travel-chat)         | A chat with an approval inside it                  | React developers adding a customer chat  |
+| [Store approvals](/docs/examples/store-approvals) | A list of approvals, and five ways to style it     | React developers adding an approval page |
+| [Order copilot](/docs/examples/order-copilot)     | Order cards and refund approvals in CopilotKit     | Teams that already use CopilotKit        |
+| [Webhook receiver](/docs/examples/webhooks)       | A server that checks and handles events from Linea | Backend developers                       |
+
+## Need a Linea Environment
+
+<Callout type="info" title="Access is by waitlist">
+  Only people from the waitlist can sign in to the Linea dashboard today, and
+  the hosted `/v1` API isn't open yet. [Join the
+  waitlist](https://platform.getlinea.app) if you don't have access.
+</Callout>
+
+Without access, you can read the code of these examples, but not run them from start to finish.
+
+| Example                                                        | Shows                                               | For                                        |
+| -------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------ |
+| [hello-agent](/docs/getting-started)                           | Starting an Agent from one server file              | Anyone making a first call                 |
+| [Company app](/docs/examples/company-app)                      | A server and page where customers use your Agent    | Teams adding an Agent to a product         |
+| [User sign-in](/docs/examples/user-sign-in)                    | Sign-in, connecting GitHub, and approvals in a page | Frontend developers, with or without React |
+| [Approvals in CopilotKit](/docs/examples/copilotkit-approvals) | Linea approvals in an existing CopilotKit chat      | Teams that already use CopilotKit          |

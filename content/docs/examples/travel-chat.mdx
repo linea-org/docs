@@ -1,0 +1,49 @@
+---
+title: Travel chat
+description: A customer chat in React, with an approval inside the conversation.
+icon: MessagesSquare
+---
+
+Fernway is a made-up travel company. Its customers keep a list of trips and chat about each one. When the assistant wants to change a booking, the customer approves or rejects it in the chat.
+
+- **For:** React developers adding a customer chat to an app.
+- **You need:** the [example code](/docs/examples#get-the-code). No account or key.
+- **Source:** [`examples/demo-travel-chat`](https://github.com/linea-org/linea/tree/main/examples/demo-travel-chat)
+
+## Run it
+
+```sh
+pnpm --filter linea-demo-travel-chat start
+```
+
+Open `http://localhost:4111`. To use another port, put `PORT=5000` before the command.
+
+## Try it
+
+1. Read the flight change that is waiting, then choose **Approve** or **Reject**.
+2. Choose **New trip**, then **What can I bring as luggage?**
+3. Start another trip with **Book an airport transfer**. This one fails on purpose, so you can see how a failed reply looks.
+4. In the bar at the top, try **Loading**, **Empty**, **Offline** and **Error**.
+
+The replies are a fixed script, not a model.
+
+## The code that matters
+
+`ConversationView` draws the messages, the message box and any approval that is waiting. From [`src`](https://github.com/linea-org/linea/tree/main/examples/demo-travel-chat/src):
+
+```tsx
+<ConversationView
+  conversationId={selected.id}
+  components={components}
+  onSend={() => void refresh()}
+  onError={onError}
+/>
+```
+
+`selected` is one of the signed-in customer's Conversations, which `useConversations` lists. `components` replaces parts of the view. The demo uses it for the suggested questions. **New trip** creates a Conversation for a Workflow:
+
+```ts
+const { id } = await client.conversations.create({ workflowId })
+```
+
+`client` is the `LineaUser` that `useLineaUser` returns. In the demo it gets its answers from `demo-kit`. In your app it talks to Linea after the customer [signs in](/docs/examples/user-sign-in).

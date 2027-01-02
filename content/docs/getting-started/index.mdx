@@ -7,17 +7,19 @@ icon: Rocket
 
 The [hello-agent example](https://github.com/linea-org/linea/tree/main/examples/hello-agent) is a one-file server-side script. It starts a deployed Agent, waits for it to finish, and prints its output. You don't need a web app, a GitHub Connection, or an End-User sign-in.
 
-<Callout type="info" title="Hosted API availability">
-  The hosted `/v1` API isn't open yet. [Join the
-  waitlist](https://platform.getlinea.app) if you don't have access. The example
-  builds the SDK from source and doesn't need the npm release.
+<Callout type="info" title="Access is by waitlist">
+  Only people from the waitlist can sign in to the Linea dashboard today, and
+  the hosted `/v1` API isn't open yet. [Join the
+  waitlist](https://platform.getlinea.app) if you don't have access.
 </Callout>
+
+The example builds the SDK from source and doesn't need the npm release.
 
 ## 1. Set up the Agent and Environment
 
 In the Linea dashboard:
 
-1. Publish an Agent that needs no Connections or approvals and accepts `{"message":"Say hello"}`. In the Agent's **Deployment** tab, deploy it to a Development Environment. Publishing and binding are dashboard-only.
+1. Publish an Agent that needs no Connections or approvals and accepts `{"message":"Say hello"}`. In the Agent's **Deployments** section, deploy it to a Development Environment. Publishing and binding are dashboard-only.
 2. In the Environment's **Backend keys** tab, create an Environment key with `subjects:provision`, `executions:start`, and `executions:read`. Copy the key, Environment ID, and Agent ID.
 
 A Development Environment needs no identity trust settings and no identity provider. A Production Environment does: save its identity trust settings before the script can provision the External Subject that owns the run.
@@ -43,4 +45,4 @@ Replace the placeholders with your values. Keep the Environment key on the serve
 
 The script prints `Started Execution` followed by the Execution ID. On success it prints the Agent's output as JSON. On failure or cancellation it prints the terminal status and exits nonzero. `This Environment has no OIDC issuer configured` means the script reached a Production Environment without identity trust: save its identity trust settings, or use a Development Environment.
 
-In [`src/main.ts`](https://github.com/linea-org/linea/blob/main/examples/hello-agent/src/main.ts), `LineaEnvironment` from `@linealabs/sdk/server` calls `subjects.provision`, `executions.start`, and `executions.wait`, in that order. Read [Call the API](/docs/guides/call-the-api) for more SDK examples, or see the [company app](https://github.com/linea-org/linea/tree/main/examples/company-app) when you're ready to add End Users, a GitHub Connection, and approvals.
+In [`src/main.ts`](https://github.com/linea-org/linea/blob/main/examples/hello-agent/src/main.ts), `LineaEnvironment` from `@linealabs/sdk/server` calls `subjects.provision`, `executions.start`, and `executions.wait`, in that order. Read [Call the API](/docs/guides/call-the-api) for more SDK examples, or see the [company app](/docs/examples/company-app) when you're ready to add End Users, a GitHub Connection, and approvals. The other [examples](/docs/examples) include four that run without an account.

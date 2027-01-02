@@ -1,0 +1,12 @@
+{
+  "title": "Examples",
+  "pages": [
+    "travel-chat",
+    "store-approvals",
+    "order-copilot",
+    "webhooks",
+    "company-app",
+    "user-sign-in",
+    "copilotkit-approvals"
+  ]
+}

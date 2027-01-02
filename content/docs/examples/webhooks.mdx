@@ -1,0 +1,55 @@
+---
+title: Webhook receiver
+description: A small server that checks the signature of Linea's events and handles them.
+icon: Webhook
+---
+
+Linea can call your server when a run ends or an approval is waiting. This example is that server, plus a script that sends it a signed test event.
+
+- **For:** backend developers.
+- **You need:** the [example code](/docs/examples#get-the-code) and two terminals. No account.
+- **Source:** [`examples/webhooks`](https://github.com/linea-org/linea/tree/main/examples/webhooks)
+
+## Run it
+
+Start the server. The secret is any text while you test on your own computer.
+
+```sh
+export LINEA_WEBHOOK_SECRET=local-test-secret
+pnpm --filter linea-webhooks-example start
+```
+
+In a second terminal, in the same folder, send a test event:
+
+```sh
+export LINEA_WEBHOOK_SECRET=local-test-secret
+pnpm --filter linea-webhooks-example send-test-event
+```
+
+The second terminal prints `The server answered 204`. The first prints `Execution`, an id and `succeeded`. Send an event with a different secret and the server answers `400`.
+
+## The code that matters
+
+From [`src/receiver.ts`](https://github.com/linea-org/linea/blob/main/examples/webhooks/src/receiver.ts):
+
+```ts
+const webhook = await verifyWebhookRequest(
+  { headers: request.headers, body },
+  { secret }
+)
+if (!webhook.valid) return 400
+const { envelope } = webhook
+if (!envelope || handled.has(envelope.id)) return 204
+await routeWebhookEvent(envelope, handlers(log))
+handled.add(envelope.id)
+return 204
+```
+
+- `verifyWebhookRequest` needs the body exactly as it arrived. Don't parse it as JSON first.
+- `envelope` is null for an event type this SDK version doesn't know. Answer `204` and move on.
+- The same event can arrive twice, and events can arrive out of order. `handled` skips repeats. Use your database for this, because the example forgets everything when it stops.
+- `routeWebhookEvent` calls your function for the event's type, such as `execution.completed` or `approval_request.created`.
+
+Answer with a `2xx` status within 10 seconds. Linea tries again after a timeout, a `408`, `425`, `429` or any `5xx`: up to 8 attempts over about a day. Any other status counts as a failure at once.
+
+To receive real events, a workspace admin adds your server's public `https` address to the Environment in the Linea dashboard and copies the signing secret, which is shown once. Only people from the waitlist can sign in to the Linea dashboard today. [Join the waitlist](https://platform.getlinea.app) if you don't have access.

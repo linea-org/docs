@@ -20,7 +20,7 @@ sequenceDiagram
   API-->>Run: Request status is decided
 ```
 
-Only an End-User Session can submit the Decision. The operation returns `201`. A second Decision conflicts. Timeout is a `reason` on the Decision, not a separate write from the client.
+In the public API, only an End-User Session can submit the Decision. The operation returns `201`. Workspace members decide a Workflow's Approval steps in the dashboard instead. A second Decision conflicts. Timeout is a `reason` on the Decision, not a separate write from the client.
 
 An Action Intent is the proposed external operation. The pending list shows `operation`, `connectionId`, `executionId`, and the Approval Request id it depends on. Approving the request is `decide`. The pending list itself does not grant the side effect.
 
