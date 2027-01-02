@@ -53,6 +53,7 @@ beforeEach(() => {
   mocks.stream.mockReturnValue({
     toUIMessageStreamResponse: () => Response.json({ ok: true }),
   })
+  mocks.resolveModel.mockReturnValue({ provider: "test" })
   mocks.search.mockResolvedValue([])
 })
 afterEach(() => {

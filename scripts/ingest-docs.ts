@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { existsSync } from "node:fs"
 import { readdir, readFile } from "node:fs/promises"
 import { dirname, join, relative, resolve, sep } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -53,12 +54,21 @@ function getUrl(path: string) {
   return `/docs${slug ? `/${slug}` : ""}`
 }
 
+const codeBlock = /(^[ \t]*```[\s\S]*?^[ \t]*```[ \t]*$)/m
+
+/** Removes the MDX around the text. Code blocks stay as they are, with their own imports and tags. */
 function cleanMdx(content: string) {
   return content
     .replace(/^---\s*\n[\s\S]*?\n---\s*/, "")
-    .replace(/^import\s.+$/gm, "")
-    .replace(/^export\s.+$/gm, "")
-    .replace(/<\/?[A-Z][^>]*>/g, "")
+    .split(codeBlock)
+    .map((part) =>
+      codeBlock.test(part)
+        ? part
+        : part
+            .replace(/^(import|export)\s.+$/gm, "")
+            .replace(/<\/?[A-Z][^>]*>/g, "")
+    )
+    .join("")
     .trim()
 }
 
@@ -101,14 +111,20 @@ function getChunkId(url: string, index: number) {
     .slice(0, 32)
 }
 
+/** Reads `.env` in the folder the command runs in. Values already in the environment win. */
+function loadEnvFile() {
+  if (existsSync(".env")) process.loadEnvFile(".env")
+}
+
+function requireSettings(names: string[]) {
+  const missing = names.filter((name) => !process.env[name]?.trim())
+  if (missing.length > 0)
+    throw new Error(`Set ${missing.join(" and ")} in .env, then run it again.`)
+}
+
 async function main() {
-  if (
-    !process.env.UPSTASH_VECTOR_REST_URL ||
-    !process.env.UPSTASH_VECTOR_REST_TOKEN
-  )
-    throw new Error(
-      "Set UPSTASH_VECTOR_REST_URL and UPSTASH_VECTOR_REST_TOKEN before ingesting docs."
-    )
+  loadEnvFile()
+  requireSettings(["UPSTASH_VECTOR_REST_URL", "UPSTASH_VECTOR_REST_TOKEN"])
   const files = await findMdxFiles(docsDirectory)
   const pages = [
     ...(await Promise.all(
@@ -145,4 +161,9 @@ async function main() {
   )
 }
 
-await main()
+main().catch((error: unknown) => {
+  const { message, cause } = error as Error
+  const reason = cause instanceof Error ? ` (${cause.message})` : ""
+  console.error(`Could not index the docs. ${message}${reason}`)
+  process.exitCode = 1
+})

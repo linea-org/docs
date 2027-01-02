@@ -13,8 +13,8 @@ pnpm dev          # http://localhost:3002
 ```
 
 Copy `.env.example` to `.env` to enable the docs assistant and hosted search.
-Without provider keys the site still builds and serves content; the assistant
-reports that it is not configured and search falls back to the built-in index.
+Without these settings the site still builds and serves content, and Ask Linea
+says it is unavailable.
 
 ## Checks
 
@@ -37,20 +37,46 @@ so navigation order stays explicit. See the
 Pages follow the Diátaxis sections in `content/docs`: a getting-started
 tutorial, how-to guides, reference, and explanation. The reference links to
 the OpenAPI document and route reference in `linea-org/linea` by GitHub URL.
-When you add a model to the docs assistant's candidate list, add it to
-`lib/ai-registry.ts` too.
+
+## Ask Linea
+
+The assistant needs three things. Production reads them from the Vercel project,
+not from `.env`.
+
+- **Usage limit:** `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` of an
+  Upstash Redis database. Use the standard token, not the read-only one.
+- **Model:** one provider key. `DOCS_AI_MODEL` picks the model:
+
+  | Key                 | `DOCS_AI_MODEL`                                                                   |
+  | ------------------- | --------------------------------------------------------------------------------- |
+  | `GROQ_API_KEY`      | `openai/gpt-oss-120b`, `openai/gpt-oss-20b`                                       |
+  | `OPENAI_API_KEY`    | `gpt-5`, `gpt-5-mini`, `gpt-4.1`, `gpt-4o`                                        |
+  | `ANTHROPIC_API_KEY` | `claude-opus-5`, `claude-sonnet-5`, `claude-fable-5`, `claude-haiku-4-5-20251001` |
+  | `XAI_API_KEY`       | `grok-4.5`                                                                        |
+
+  If it is empty, the first key that is set decides, in this order:
+  `gpt-5-mini`, `claude-haiku-4-5-20251001`, `openai/gpt-oss-20b`, `grok-4.5`.
+  To add a model, add it to `lib/ai-registry.ts`.
+
+- **Search:** the index below. Without it the assistant searches the pages by
+  word.
 
 ## Search index
 
-Hosted semantic search uses Upstash Vector. After configuring the REST
-credentials in `.env`, re-index the MDX content with:
+Ask Linea searches the docs by meaning with Upstash Vector. Create the index
+with one of Upstash's embedding models, not with custom dimensions, because the
+docs are sent as text.
+
+Put `UPSTASH_VECTOR_REST_URL` and `UPSTASH_VECTOR_REST_TOKEN` in `.env`, then
+run:
 
 ```bash
 pnpm ingest
 ```
 
-The command writes to a fresh namespace and prints the
-`DOCS_VECTOR_NAMESPACE` value to deploy.
+It sends every page and API operation to a new namespace and prints the
+`DOCS_VECTOR_NAMESPACE` value to deploy. Run it again when the docs change.
+Settings that are already in the environment are used instead of `.env`.
 
 ## API reference
 

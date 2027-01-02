@@ -71,6 +71,8 @@ export async function POST(request: Request) {
   try {
     const messages = body.messages
     const model = resolveDocsModel()
+    const isGroq =
+      typeof model !== "string" && model.provider.startsWith("groq")
     const result = streamText({
       model,
       messages: messages.map((message) => ({
@@ -79,10 +81,14 @@ export async function POST(request: Request) {
       })),
       tools,
       stopWhen: stepCountIs(2),
-      prepareStep: ({ stepNumber }) => ({
-        toolChoice:
-          stepNumber === 0 ? { type: "tool", toolName: "searchDocs" } : "none",
-      }),
+      prepareStep: ({ stepNumber }) => {
+        if (stepNumber === 0)
+          return { toolChoice: { type: "tool", toolName: "searchDocs" } }
+        // Groq answers 400 when a model tries a tool it was sent but may not use, so send none.
+        return isGroq ? { activeTools: [] } : { toolChoice: "none" }
+      },
+      // Reasoning counts toward maxOutputTokens, and long reasoning would cut the answer short.
+      providerOptions: { groq: { reasoningEffort: "low" } },
       maxOutputTokens: 900,
       maxRetries: 0,
       timeout: { totalMs: 30_000, toolMs: 5_000 },

@@ -1,5 +1,9 @@
 "use client"
 
+import {
+  fetchDocsAssistant,
+  getDocsAssistantErrorText,
+} from "@/lib/docs-assistant-error"
 import type {
   DocsAssistantMessage,
   DocsSearchResult,
@@ -33,6 +37,7 @@ const suggestions = [
 const MAX_CLIENT_MESSAGES = 11
 const transport = new DefaultChatTransport<DocsAssistantMessage>({
   api: "/api/docs-assistant",
+  fetch: fetchDocsAssistant,
   prepareSendMessagesRequest: ({ messages, body }) => ({
     body: {
       ...body,
@@ -95,8 +100,15 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
   const requestStartRef = useRef<number | undefined>(undefined)
   const [draft, setDraft] = useState("")
   const [pageTitle, setPageTitle] = useState("Linea documentation")
-  const { messages, sendMessage, status, error, setMessages, clearError } =
-    useChat<DocsAssistantMessage>({ transport })
+  const {
+    messages,
+    sendMessage,
+    regenerate,
+    status,
+    error,
+    setMessages,
+    clearError,
+  } = useChat<DocsAssistantMessage>({ transport })
   const isLoading = status === "submitted" || status === "streaming"
   useEffect(() => {
     setPageTitle(document.title.split(" | ")[0] || "Linea documentation")
@@ -104,27 +116,23 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
   useEffect(() => {
     threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight })
   }, [messages, status])
-  useEffect(() => {
-    if (status === "error" && requestStartRef.current !== undefined) {
-      setMessages((current) => current.slice(0, requestStartRef.current))
-      requestStartRef.current = undefined
-    }
-    if (status === "ready") requestStartRef.current = undefined
-  }, [setMessages, status])
+  const requestOptions = {
+    body: { currentPath: pathname.startsWith("/docs") ? pathname : undefined },
+  }
   async function askDocs(nextQuestion: string) {
     const text = nextQuestion.trim()
     if (!text || isLoading) return
     setDraft("")
+    // A new question replaces the one that failed, so questions and answers keep alternating.
+    const start = error ? requestStartRef.current : messages.length
+    setMessages((current) => current.slice(0, start))
     clearError()
-    requestStartRef.current = messages.length
-    await sendMessage(
-      { text },
-      {
-        body: {
-          currentPath: pathname.startsWith("/docs") ? pathname : undefined,
-        },
-      }
-    )
+    requestStartRef.current = start
+    await sendMessage({ text }, requestOptions)
+  }
+  function tryAgain() {
+    threadRef.current?.focus()
+    void regenerate(requestOptions)
   }
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -182,8 +190,9 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
           </header>
           <div
             ref={threadRef}
+            tabIndex={-1}
             aria-live="polite"
-            className="flex-1 overflow-y-auto px-5 py-4"
+            className="flex-1 overflow-y-auto px-5 py-4 outline-none"
           >
             {messages.length === 0 && !isLoading && !error && (
               <div>
@@ -233,10 +242,19 @@ export function DocsAssistant({ trigger }: { trigger: "header" | "floating" }) {
                 </div>
               )}
               {error && (
-                <p className="text-sm text-fd-muted-foreground">
-                  {error.message ||
-                    "The docs assistant could not answer right now."}
-                </p>
+                <div className="flex flex-col items-start gap-3">
+                  <p className="text-sm leading-6 text-fd-muted-foreground">
+                    {getDocsAssistantErrorText(error)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={tryAgain}
+                    className="btn btn-line"
+                  >
+                    <RotateCcw aria-hidden="true" />
+                    Try again
+                  </button>
+                </div>
               )}
             </div>
           </div>

@@ -17,8 +17,6 @@ const keyNameByModel: Record<string, string> = {
 
   "openai/gpt-oss-120b": "GROQ_API_KEY",
   "openai/gpt-oss-20b": "GROQ_API_KEY",
-  "groq/compound": "GROQ_API_KEY",
-  "groq/compound-mini": "GROQ_API_KEY",
 
   "grok-4.5": "XAI_API_KEY",
 }
